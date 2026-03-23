@@ -4,6 +4,8 @@
 
 TODO
 
+Test branch parsing
+
 ## Prerequis
 - Necessite la Librairie MLV
 > Ce referrer à [ce lien](http://www-igm.univ-mlv.fr/~boussica/mlv/api/English/html/download.html)
