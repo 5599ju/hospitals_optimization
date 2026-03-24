@@ -1,1 +1,4 @@
 /build/*
+
+# pdf-src ignore list
+/pdf-src/.venv/
