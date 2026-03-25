@@ -21,12 +21,10 @@ TODO
 - Compiler et executer le projet :
     - `make start`
 - Faire un nouvel environnement virtuel Python, pour éviter d'installer des modules sur l'installation principale
-    - Windows: `rd /s /q & python -m venv pdf-src/.venv && call pdf-src\.venv\Scripts\activate && pip install -r pdf-src/requirements.txt`
-        - TODO: Vérifier et s'assûrer que c'est bien la bonne commande.
+    - Windows (terminal batch, pas powershell): `rd /s /q "pdf-src/.venv" & python -m venv pdf-src/.venv && call pdf-src\.venv\Scripts\activate && pip install -r pdf-src/requirements.txt && deactivate`
     - Linux: `rm -r pdf-src/.venv/ ; python3 -m venv pdf-src/.venv && . ./pdf-src/.venv/bin/activate && pip install -r pdf-src/requirements.txt && deactivate`
 - Executer le script Python pour générer les PDFs (rapports détaillés), à travers l'environnement virtuel
     - Windows: `call pdf-src\.venv\Scripts\activate && python pdf-src/generate_pdfs.py && deactivate`
-        - TODO: Vérifier et s'assûrer que c'est bien la bonne commande.
     - Linux: `. ./pdf-src/.venv/bin/activate && python3 pdf-src/generate_pdfs.py && deactivate`
 - Accéder aux PDFs dans le répertoire `/output`
 
