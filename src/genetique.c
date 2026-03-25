@@ -1,0 +1,99 @@
+#include <stdlib.h>
+#include <string.h>
+#include "genetique.h"
+
+void crossoverChild(const Individual* A, const Individual* B, Individual* result) {
+    int i;
+    char random; // Random 8 bits. Not used as a char in the code.
+
+    // Fill the hospitals array
+    for (i = 0; i < HOSPITALS_ARRAY_SIZE; i++) {
+        random = (char) rand(); // Get a random value (rand() output is truncated)
+        
+        /*
+         * Create the new child, that has mixed bits from A and B.
+         * Each bit of the child has a 50% chance to be from A or B.
+         */
+        result->hospitals[i] = 0 + // 0b00000000
+            (A->hospitals[i] & random) + // Where "random" has bits to 1, copy the bits of A into child
+            // Example: 0b01011001 if random=0b11011011 and A.hospitals[i]=0b01111001
+            (B->hospitals[i] & (~random)); // Where "random" has bits to 0, copy the bits of B into child
+    }
+
+    // TODO: Calculate the fitness
+    // TODO: Test this function
+}
+
+void onepointChild(const Individual* A, const Individual* B, Individual* result) {
+    int i;
+    Individual* first;
+    Individual* last;
+
+    // Randomly select the first individual to take from
+    if (rand() % 2 == 0) {
+        first = &A;
+        last = &B;
+    }
+    else {
+        first = &B;
+        last = &A;
+    }
+
+    // Get a random cutoff index
+    int charCount = HOSPITALS_ARRAY_SIZE / sizeof(char);
+    int cutoffIndex = rand() % charCount;
+
+    // Copy the first cutoffIndex chars
+    memcpy(result->hospitals, first->hospitals, cutoffIndex);
+    // Copy the last chars
+    memcpy(result->hospitals + cutoffIndex,
+        last->hospitals + cutoffIndex,
+        HOSPITALS_ARRAY_SIZE - cutoffIndex);
+    
+    // TODO: Calculate the fitness
+    // TODO: Test this function
+}
+
+void twopointChild(const Individual* A, const Individual* B, Individual* result) {
+    int i;
+    Individual* first;
+    Individual* middle;
+
+    // Randomly select the first individual to take from
+    if (rand() % 2 == 0) {
+        first = &A;
+        middle = &B;
+    }
+    else {
+        first = &B;
+        middle = &A;
+    }
+
+    /*
+     * Calculate a random proportion for each part, then convert it
+     * to an actual char count.
+     */
+    int charCount = HOSPITALS_ARRAY_SIZE / sizeof(char);
+    int fromPart1 = rand() % charCount;
+    int fromPart2 = rand() % charCount;
+    int fromPart3 = rand() % charCount;
+    int total = fromPart1 + fromPart2 + fromPart3;
+    fromPart1 = (fromPart1 / total) * charCount;
+    fromPart2 = (fromPart2 / total) * charCount;
+    fromPart3 = charCount - (fromPart1 + fromPart2);
+    // fromPart* variables now contain the exact amount of char in each part
+    
+    // Copy the first part
+    memcpy(result->hospitals, first->hospitals, fromPart1);
+    // Copy the second part (middle)
+    memcpy(result->hospitals + fromPart1,
+        middle->hospitals + fromPart1,
+        fromPart2);
+    // Copy the third part
+    memcpy(result->hospitals + fromPart1 + fromPart2,
+        first->hospitals + charCount - fromPart3,
+        fromPart3);
+
+    // TODO: Calculate the fitness
+    // TODO: Test this function
+}

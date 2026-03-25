@@ -38,7 +38,7 @@ Individual randomIndividual();
 /**
  * Creates a new individual based on the parents
  */
-Individual reproduce(Individual parentA, Individual parentB);
+void reproduce(const Individual* parentA, const Individual* parentB, Individual* result);
 
 /**
  * Creates a generation with random individuals. Used for generation 0.
@@ -49,5 +49,29 @@ Generation randomGeneration();
  * Create the next generation based on the individuals of the generation given.
  */
 Generation nextGeneration(Generation *G);
+
+/**
+ * Calculates a random child between two Individuals, using the
+ * crossover method: each hospital of the child has a 50% chance
+ * to copy the value of A or B.
+ */
+void crossoverChild(const Individual* A, const Individual* B, Individual* result);
+
+/**
+ * Calculates a random child between two Individuals, using the
+ * onepoint method: the hospitals are randomly split in two between A and B.
+ * The child will have the first x hospitals from A, then the last hospitals from B
+ * (or the other way around).
+ */
+void onepointChild(const Individual* A, const Individual* B, Individual* result);
+
+/**
+ * Calculates a random child between two Individuals, using the
+ * twopoint method: the hospitals are randomly split in three between A and B.
+ * The child will have the first x hospitals from A,
+ * then the Y following hospitals from B, then the last hospitals from A
+ * (or the other way around).
+ */
+void twopointChild(const Individual* A, const Individual* B, Individual* result);
 
 #endif
