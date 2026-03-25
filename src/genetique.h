@@ -6,7 +6,7 @@
 #define MUTATION_PERCENT 0.01
 
 #define NB_VILLE 34437
-#define HOSPITALS_ARRAY_SIZE NB_VILLE/8+1
+#define HOSPITALS_ARRAY_SIZE NB_VILLE / 8 + 1
 
 typedef struct
 {
@@ -28,22 +28,22 @@ void setFitness(Individual *I);
  * Checks if a hospital is in the city identified with the given index.
  * Return 0 if there isn't and 1 if there is.
  */
-int isHospital(int index);
+int isHospital(Individual*I, int index);
 
 /**
  * Creates a new random individual.
  */
-Individual randomIndividual();
+void randomIndividual(Individual *I);
 
 /**
  * Creates a new individual based on the parents
  */
-void reproduce(const Individual* parentA, const Individual* parentB, Individual* result);
+void reproduce(const Individual *parentA, const Individual *parentB, Individual *result);
 
 /**
  * Creates a generation with random individuals. Used for generation 0.
  */
-Generation randomGeneration();
+void randomGeneration(const Generation *G);
 
 /**
  * Create the next generation based on the individuals of the generation given.
@@ -55,7 +55,7 @@ Generation nextGeneration(Generation *G);
  * crossover method: each hospital of the child has a 50% chance
  * to copy the value of A or B.
  */
-void crossoverChild(const Individual* A, const Individual* B, Individual* result);
+void crossoverChild(const Individual *A, const Individual *B, Individual *result);
 
 /**
  * Calculates a random child between two Individuals, using the
@@ -63,7 +63,7 @@ void crossoverChild(const Individual* A, const Individual* B, Individual* result
  * The child will have the first x hospitals from A, then the last hospitals from B
  * (or the other way around).
  */
-void onepointChild(const Individual* A, const Individual* B, Individual* result);
+void onepointChild(const Individual *A, const Individual *B, Individual *result);
 
 /**
  * Calculates a random child between two Individuals, using the
@@ -72,6 +72,6 @@ void onepointChild(const Individual* A, const Individual* B, Individual* result)
  * then the Y following hospitals from B, then the last hospitals from A
  * (or the other way around).
  */
-void twopointChild(const Individual* A, const Individual* B, Individual* result);
+void twopointChild(const Individual *A, const Individual *B, Individual *result);
 
 #endif
