@@ -2,6 +2,15 @@
 #include <string.h>
 #include "genetique.h"
 
+int isHospital(Individual *I, int index)
+{
+    int charIndex = index / 8; // Get the char index in the hospitals array
+    int bitIndex = index % 8;  // Get the bit index in the char
+
+    // Check if the bit is 1
+    return (I->hospitals[charIndex] >> bitIndex) & 1;
+}
+
 void crossoverChild(const Individual *A, const Individual *B, Individual *result)
 {
     int i;
@@ -114,5 +123,45 @@ void randomIndividual(Individual *I)
         random = (char)rand();    // Get a random value (rand() output is truncated)
         I->hospitals[i] = random; // Assign the value to the new Individual.
     }
-    // TODO : setFitness
+    // TODO: Calculate the fitness
+    // TODO: Test this function
+}
+
+void randomGeneration(const Generation *G)
+{
+    int i;
+    for (i = 0; i < NB_POPULATION; i++)
+    {
+        randomIndividual(&G->individuals[i]); // Fills the generation with random individuals
+    }
+    // TODO: Test this function
+}
+
+void compareIndividuals(const void *a, const void *b)
+{
+    Individual *individualA = (Individual *)a;
+    Individual *individualB = (Individual *)b;
+
+    // Sort in descending order of fitness
+    return individualB->fitness - individualA->fitness;
+}
+
+void nextGeneration(Generation *G)
+{
+    // Sort the individuals by fitness
+    qsort(G->individuals, NB_POPULATION, sizeof(Individual), compareIndividuals); 
+    int i;
+    // keep the top x% of the individuals and reproduce them
+    for (i = 0; i < NB_POPULATION / TOP_PERCENT - 1; i++)
+    {
+        // reproduce the top individuals and replace x% of the population
+        reproduce(&G->individuals[i], &G->individuals[i + 1], &G->individuals[NB_POPULATION / TOP_PERCENT + i]);
+        // TODO: replace with the other reproduction method or write reprodice()
+    }
+    for (i = NB_POPULATION / TOP_PERCENT; i < NB_POPULATION; i++)
+    {
+        // randomly fill the rest of the generation
+        randomIndividual(&G->individuals[i]);
+    }
+    // TODO: Test this function
 }

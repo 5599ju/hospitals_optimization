@@ -6,7 +6,7 @@
 #define MUTATION_PERCENT 0.01
 
 #define NB_VILLE 34437
-#define HOSPITALS_ARRAY_SIZE (NB_VILLE / sizeof(char) + 1)
+#define HOSPITALS_ARRAY_SIZE (NB_VILLE / sizeof(char) + 1) //4304 + 1 char
 
 typedef struct
 {
@@ -48,7 +48,7 @@ void randomGeneration(const Generation *G);
 /**
  * Create the next generation based on the individuals of the generation given.
  */
-Generation nextGeneration(Generation *G);
+void nextGeneration(Generation *G);
 
 /**
  * Calculates a random child between two Individuals, using the
