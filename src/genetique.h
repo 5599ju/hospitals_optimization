@@ -6,7 +6,7 @@
 #define MUTATION_PERCENT 0.01
 
 #define NB_VILLE 34437
-#define HOSPITALS_ARRAY_SIZE NB_VILLE / 8 + 1
+#define HOSPITALS_ARRAY_SIZE (NB_VILLE / sizeof(char) + 1)
 
 typedef struct
 {

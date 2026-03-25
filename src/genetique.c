@@ -29,24 +29,23 @@ void crossoverChild(const Individual *A, const Individual *B, Individual *result
 void onepointChild(const Individual *A, const Individual *B, Individual *result)
 {
     int i;
-    Individual *first;
-    Individual *last;
+    const Individual *first;
+    const Individual *last;
 
     // Randomly select the first individual to take from
     if (rand() % 2 == 0)
     {
-        first = &A;
-        last = &B;
+        first = A;
+        last = B;
     }
     else
     {
-        first = &B;
-        last = &A;
+        first = B;
+        last = A;
     }
 
     // Get a random cutoff index
-    int charCount = HOSPITALS_ARRAY_SIZE / sizeof(char);
-    int cutoffIndex = rand() % charCount;
+    int cutoffIndex = rand() % HOSPITALS_ARRAY_SIZE;
 
     // Copy the first cutoffIndex chars
     memcpy(result->hospitals, first->hospitals, cutoffIndex);
@@ -62,26 +61,26 @@ void onepointChild(const Individual *A, const Individual *B, Individual *result)
 void twopointChild(const Individual *A, const Individual *B, Individual *result)
 {
     int i;
-    Individual *first;
-    Individual *middle;
+    const Individual *first;
+    const Individual *middle;
 
     // Randomly select the first individual to take from
     if (rand() % 2 == 0)
     {
-        first = &A;
-        middle = &B;
+        first = A;
+        middle = B;
     }
     else
     {
-        first = &B;
-        middle = &A;
+        first = B;
+        middle = A;
     }
 
     /*
      * Calculate a random proportion for each part, then convert it
      * to an actual char count.
      */
-    int charCount = HOSPITALS_ARRAY_SIZE / sizeof(char);
+    int charCount = HOSPITALS_ARRAY_SIZE;
     int fromPart1 = rand() % charCount;
     int fromPart2 = rand() % charCount;
     int fromPart3 = rand() % charCount;
