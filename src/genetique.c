@@ -2,6 +2,9 @@
 #include <string.h>
 #include "genetique.h"
 
+/* The reproduction algorithm to use (from enum ReproduceMethod) */
+#define REPRODUCTION_ALGORITHM CROSSOVER
+
 int isHospital(Individual *I, int index)
 {
     int charIndex = index / BITS_IN_CHAR; /* Get the char index in the hospitals array */
@@ -156,7 +159,7 @@ void nextGeneration(Generation *G)
         /* reproduce the top individuals and replace x% of the population */
         reproduce(&G->individuals[i],
             &G->individuals[i + 1],
-            CROSSOVER,
+            REPRODUCTION_ALGORITHM,
             &G->individuals[NB_POPULATION / TOP_PERCENT + i]);
     }
     for (i = NB_POPULATION / TOP_PERCENT; i < NB_POPULATION; i++)
@@ -171,6 +174,11 @@ void reproduce(const Individual *parentA, const Individual *parentB, ReproduceMe
 {
     switch (method)
     {
+        case CROSSOVER:
+        {
+            crossoverChild(parentA, parentB, result);
+            break;
+        }
         case ONEPOINT:
         {
             onepointChild(parentA, parentB, result);
@@ -180,10 +188,6 @@ void reproduce(const Individual *parentA, const Individual *parentB, ReproduceMe
         {
             twopointChild(parentA, parentB, result);
             break;
-        }
-        default: /* CROSSOVER */
-        {
-            crossoverChild(parentA, parentB, result);
         }
     }
 }
