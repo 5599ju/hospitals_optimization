@@ -1,12 +1,15 @@
 #ifndef __GENETIQUE__
 #define __GENETIQUE__
 
+#include <limits.h>
 #define NB_POPULATION 50
 #define TOP_PERCENT 25
 #define MUTATION_PERCENT 0.01
 
 #define NB_VILLE 34437
-#define HOSPITALS_ARRAY_SIZE (NB_VILLE / sizeof(char) + 1) //4304 + 1 char
+/* CHAR_BIT should be 8, sizeof(char) should be 1 */
+#define BITS_IN_CHAR (CHAR_BIT * sizeof(char)) /* 8 */
+#define HOSPITALS_ARRAY_SIZE (NB_VILLE / BITS_IN_CHAR + 1) /* 4304 + 1 char */
 
 typedef struct
 {
@@ -43,7 +46,7 @@ void reproduce(const Individual *parentA, const Individual *parentB, Individual 
 /**
  * Creates a generation with random individuals. Used for generation 0.
  */
-void randomGeneration(const Generation *G);
+void randomGeneration(Generation *G);
 
 /**
  * Create the next generation based on the individuals of the generation given.

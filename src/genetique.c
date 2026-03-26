@@ -4,8 +4,8 @@
 
 int isHospital(Individual *I, int index)
 {
-    int charIndex = index / 8; // Get the char index in the hospitals array
-    int bitIndex = index % 8;  // Get the bit index in the char
+    int charIndex = index / BITS_IN_CHAR; /* Get the char index in the hospitals array */
+    int bitIndex = index % BITS_IN_CHAR;  /* Get the bit index in the char */
 
     // Check if the bit is 1
     return (I->hospitals[charIndex] >> bitIndex) & 1;
@@ -127,7 +127,7 @@ void randomIndividual(Individual *I)
     // TODO: Test this function
 }
 
-void randomGeneration(const Generation *G)
+void randomGeneration(Generation *G)
 {
     int i;
     for (i = 0; i < NB_POPULATION; i++)
@@ -137,7 +137,7 @@ void randomGeneration(const Generation *G)
     // TODO: Test this function
 }
 
-void compareIndividuals(const void *a, const void *b)
+int compareIndividuals(const void *a, const void *b)
 {
     Individual *individualA = (Individual *)a;
     Individual *individualB = (Individual *)b;
