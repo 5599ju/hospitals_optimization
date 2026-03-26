@@ -7,32 +7,32 @@ int isHospital(Individual *I, int index)
     int charIndex = index / BITS_IN_CHAR; /* Get the char index in the hospitals array */
     int bitIndex = index % BITS_IN_CHAR;  /* Get the bit index in the char */
 
-    // Check if the bit is 1
+    /* Check if the bit is 1 */
     return (I->hospitals[charIndex] >> bitIndex) & 1;
 }
 
 void crossoverChild(const Individual *A, const Individual *B, Individual *result)
 {
     int i;
-    char random; // Random 8 bits. Not used as a char in the code.
+    char random; /* Random 8 bits. Not used as a char in the code. */
 
-    // Fill the hospitals array
+    /* Fill the hospitals array */
     for (i = 0; i < HOSPITALS_ARRAY_SIZE; i++)
     {
-        random = (char)rand(); // Get a random value (rand() output is truncated)
+        random = (char)rand(); /* Get a random value (rand() output is truncated) */
 
         /*
          * Create the new child, that has mixed bits from A and B.
          * Each bit of the child has a 50% chance to be from A or B.
          */
-        result->hospitals[i] = 0 +                          // 0b00000000
-                               (A->hospitals[i] & random) + // Where "random" has bits to 1, copy the bits of A into child
-                               // Example: 0b01011001 if random=0b11011011 and A.hospitals[i]=0b01111001
-                               (B->hospitals[i] & (~random)); // Where "random" has bits to 0, copy the bits of B into child
+        result->hospitals[i] = 0 +                          /* 0b00000000 */
+                               (A->hospitals[i] & random) + /* Where "random" has bits to 1, copy the bits of A into child */
+                               /* Example: 0b01011001 if random=0b11011011 and A.hospitals[i]=0b01111001 */
+                               (B->hospitals[i] & (~random)); /* Where "random" has bits to 0, copy the bits of B into child */
     }
 
-    // TODO: Calculate the fitness
-    // TODO: Test this function
+    /* TODO: Calculate the fitness */
+    /* TODO: Test this function */
 }
 
 void onepointChild(const Individual *A, const Individual *B, Individual *result)
@@ -41,7 +41,7 @@ void onepointChild(const Individual *A, const Individual *B, Individual *result)
     const Individual *first;
     const Individual *last;
 
-    // Randomly select the first individual to take from
+    /* Randomly select the first individual to take from */
     if (rand() % 2 == 0)
     {
         first = A;
@@ -53,18 +53,18 @@ void onepointChild(const Individual *A, const Individual *B, Individual *result)
         last = A;
     }
 
-    // Get a random cutoff index
+    /* Get a random cutoff index */
     int cutoffIndex = rand() % HOSPITALS_ARRAY_SIZE;
 
-    // Copy the first cutoffIndex chars
+    /* Copy the first cutoffIndex chars */
     memcpy(result->hospitals, first->hospitals, cutoffIndex);
-    // Copy the last chars
+    /* Copy the last chars */
     memcpy(result->hospitals + cutoffIndex,
            last->hospitals + cutoffIndex,
            HOSPITALS_ARRAY_SIZE - cutoffIndex);
 
-    // TODO: Calculate the fitness
-    // TODO: Test this function
+    /* TODO: Calculate the fitness */
+    /* TODO: Test this function */
 }
 
 void twopointChild(const Individual *A, const Individual *B, Individual *result)
@@ -73,7 +73,7 @@ void twopointChild(const Individual *A, const Individual *B, Individual *result)
     const Individual *first;
     const Individual *middle;
 
-    // Randomly select the first individual to take from
+    /* Randomly select the first individual to take from */
     if (rand() % 2 == 0)
     {
         first = A;
@@ -97,21 +97,21 @@ void twopointChild(const Individual *A, const Individual *B, Individual *result)
     fromPart1 = (fromPart1 / total) * charCount;
     fromPart2 = (fromPart2 / total) * charCount;
     fromPart3 = charCount - (fromPart1 + fromPart2);
-    // fromPart* variables now contain the exact amount of char in each part
+    /* fromPart* variables now contain the exact amount of char in each part */
 
-    // Copy the first part
+    /* Copy the first part */
     memcpy(result->hospitals, first->hospitals, fromPart1);
-    // Copy the second part (middle)
+    /* Copy the second part (middle) */
     memcpy(result->hospitals + fromPart1,
            middle->hospitals + fromPart1,
            fromPart2);
-    // Copy the third part
+    /* Copy the third part */
     memcpy(result->hospitals + fromPart1 + fromPart2,
            first->hospitals + charCount - fromPart3,
            fromPart3);
 
-    // TODO: Calculate the fitness
-    // TODO: Test this function
+    /* TODO: Calculate the fitness */
+    /* TODO: Test this function */
 }
 
 void randomIndividual(Individual *I)
@@ -120,11 +120,11 @@ void randomIndividual(Individual *I)
     char random;
     for (i = 0; i < HOSPITALS_ARRAY_SIZE; i++)
     {
-        random = (char)rand();    // Get a random value (rand() output is truncated)
-        I->hospitals[i] = random; // Assign the value to the new Individual.
+        random = (char)rand();    /* Get a random value (rand() output is truncated) */
+        I->hospitals[i] = random; /* Assign the value to the new Individual. */
     }
-    // TODO: Calculate the fitness
-    // TODO: Test this function
+    /* TODO: Calculate the fitness */
+    /* TODO: Test this function */
 }
 
 void randomGeneration(Generation *G)
@@ -132,9 +132,9 @@ void randomGeneration(Generation *G)
     int i;
     for (i = 0; i < NB_POPULATION; i++)
     {
-        randomIndividual(&G->individuals[i]); // Fills the generation with random individuals
+        randomIndividual(&G->individuals[i]); /* Fills the generation with random individuals */
     }
-    // TODO: Test this function
+    /* TODO: Test this function */
 }
 
 int compareIndividuals(const void *a, const void *b)
@@ -142,26 +142,26 @@ int compareIndividuals(const void *a, const void *b)
     Individual *individualA = (Individual *)a;
     Individual *individualB = (Individual *)b;
 
-    // Sort in descending order of fitness
+    /* Sort in descending order of fitness */
     return individualB->fitness - individualA->fitness;
 }
 
 void nextGeneration(Generation *G)
 {
-    // Sort the individuals by fitness
+    /* Sort the individuals by fitness */
     qsort(G->individuals, NB_POPULATION, sizeof(Individual), compareIndividuals); 
     int i;
-    // keep the top x% of the individuals and reproduce them
+    /* keep the top x% of the individuals and reproduce them */
     for (i = 0; i < NB_POPULATION / TOP_PERCENT - 1; i++)
     {
-        // reproduce the top individuals and replace x% of the population
+        /* reproduce the top individuals and replace x% of the population */
         reproduce(&G->individuals[i], &G->individuals[i + 1], &G->individuals[NB_POPULATION / TOP_PERCENT + i]);
-        // TODO: replace with the other reproduction method or write reprodice()
+        /* TODO: replace with the other reproduction method or write reprodice() */
     }
     for (i = NB_POPULATION / TOP_PERCENT; i < NB_POPULATION; i++)
     {
-        // randomly fill the rest of the generation
+        /* randomly fill the rest of the generation */
         randomIndividual(&G->individuals[i]);
     }
-    // TODO: Test this function
+    /* TODO: Test this function */
 }

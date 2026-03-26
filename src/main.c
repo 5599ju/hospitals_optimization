@@ -9,7 +9,7 @@ int main(int argc, char const *argv[])
 {
     int x, y;
 
-    // Set the random seed
+    /* Set the random seed */
     srand(time(NULL));
 
     MLV_create_window("hopitaux", NULL, 1200, 800);
