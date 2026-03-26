@@ -37,7 +37,6 @@ void crossoverChild(const Individual *A, const Individual *B, Individual *result
 
 void onepointChild(const Individual *A, const Individual *B, Individual *result)
 {
-    int i;
     const Individual *first;
     const Individual *last;
 
@@ -69,7 +68,6 @@ void onepointChild(const Individual *A, const Individual *B, Individual *result)
 
 void twopointChild(const Individual *A, const Individual *B, Individual *result)
 {
-    int i;
     const Individual *first;
     const Individual *middle;
 
@@ -149,14 +147,17 @@ int compareIndividuals(const void *a, const void *b)
 void nextGeneration(Generation *G)
 {
     /* Sort the individuals by fitness */
-    qsort(G->individuals, NB_POPULATION, sizeof(Individual), compareIndividuals); 
+    qsort(G->individuals, NB_POPULATION,
+        sizeof(Individual), compareIndividuals); 
     int i;
     /* keep the top x% of the individuals and reproduce them */
     for (i = 0; i < NB_POPULATION / TOP_PERCENT - 1; i++)
     {
         /* reproduce the top individuals and replace x% of the population */
-        reproduce(&G->individuals[i], &G->individuals[i + 1], &G->individuals[NB_POPULATION / TOP_PERCENT + i]);
-        /* TODO: replace with the other reproduction method or write reprodice() */
+        reproduce(&G->individuals[i],
+            &G->individuals[i + 1],
+            CROSSOVER,
+            &G->individuals[NB_POPULATION / TOP_PERCENT + i]);
     }
     for (i = NB_POPULATION / TOP_PERCENT; i < NB_POPULATION; i++)
     {
@@ -164,4 +165,25 @@ void nextGeneration(Generation *G)
         randomIndividual(&G->individuals[i]);
     }
     /* TODO: Test this function */
+}
+
+void reproduce(const Individual *parentA, const Individual *parentB, ReproduceMethod method, Individual *result)
+{
+    switch (method)
+    {
+        case ONEPOINT:
+        {
+            onepointChild(parentA, parentB, result);
+            break;
+        }
+        case TWOPOINT:
+        {
+            twopointChild(parentA, parentB, result);
+            break;
+        }
+        default: /* CROSSOVER */
+        {
+            crossoverChild(parentA, parentB, result);
+        }
+    }
 }

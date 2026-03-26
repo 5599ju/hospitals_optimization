@@ -22,6 +22,13 @@ typedef struct
     Individual individuals[NB_POPULATION];
 } Generation;
 
+typedef enum ReproduceMethod
+{
+    CROSSOVER,
+    ONEPOINT,
+    TWOPOINT
+} ReproduceMethod;
+
 /**
  * Calculate the given Indiviual's fitness and set it in their fitness value.
  */
@@ -41,7 +48,7 @@ void randomIndividual(Individual *I);
 /**
  * Creates a new individual based on the parents
  */
-void reproduce(const Individual *parentA, const Individual *parentB, Individual *result);
+void reproduce(const Individual *parentA, const Individual *parentB, ReproduceMethod method, Individual *result);
 
 /**
  * Creates a generation with random individuals. Used for generation 0.
