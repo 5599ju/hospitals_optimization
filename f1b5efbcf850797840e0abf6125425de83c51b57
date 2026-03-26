@@ -1,0 +1,3 @@
+Mettre les parenthèses pour le define est important pour éviter les problèmes de calcul : ici, le define agit juste comme un "trouver -> remplacer", il n'évalue pas la formule, il la remplace juste.
+
+Ca peut poser des problèmes de priorité si on fait des opérations comme une multiplication `HOSPITALS_ARRAY_SIZE * 5`
