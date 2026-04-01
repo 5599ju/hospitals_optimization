@@ -9,7 +9,7 @@
 
 #define NB_VILLE 34437
 /* CHAR_BIT should be 8, sizeof(char) should be 1 */
-#define BITS_IN_CHAR (CHAR_BIT * sizeof(char)) /* 8 */
+#define BITS_IN_CHAR (CHAR_BIT * sizeof(char))             /* 8 */
 #define HOSPITALS_ARRAY_SIZE (NB_VILLE / BITS_IN_CHAR + 1) /* 4304 + 1 char */
 
 typedef struct
@@ -42,10 +42,15 @@ int calculateFitness(const Individual *I, const City *cities, int num_cities);
 void setFitness(Individual *I, const City *cities, int num_cities);
 
 /**
+ * Calculate the average fitness of a generation and return it.
+ */
+int getAverageFitness(const Generation *G);
+
+/**
  * Checks if a hospital is in the city identified with the given index.
  * Return 0 if there isn't and 1 if there is.
  */
-int isHospital(const Individual*I, int index);
+int isHospital(const Individual *I, int index);
 
 /**
  * Creates a new random individual.
@@ -55,7 +60,7 @@ void randomIndividual(Individual *I, const City *cities, int num_cities);
 /**
  * Creates a new individual based on the parents
  */
-void reproduce(const Individual *parentA, const Individual *parentB, ReproduceMethod method, Individual *result,  const City *cities, int num_cities);
+void reproduce(const Individual *parentA, const Individual *parentB, ReproduceMethod method, Individual *result, const City *cities, int num_cities);
 
 /**
  * Creates a generation with random individuals. Used for generation 0.
@@ -66,6 +71,11 @@ void randomGeneration(Generation *G, const City *cities, int num_cities);
  * Sort the individuals of a generation by their fitness, in descending order.
  */
 void sortIndividuals(Generation *G);
+
+/**
+ * Mutates an individual by randomly flipping bits in their hospitals array.
+ */
+void mutate(Individual *I, const City *cities, int num_cities);
 
 /**
  * Create the next generation based on the individuals of the generation given.

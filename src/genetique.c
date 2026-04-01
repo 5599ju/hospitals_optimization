@@ -34,6 +34,17 @@ void setFitness(Individual *I, const City *cities, int num_cities)
     I->fitness = calculateFitness(I, cities, num_cities);
 }
 
+int getAverageFitness(const Generation *G)
+{
+    int totalFitness = 0;
+    int i;
+    for (i = 0; i < NB_POPULATION; i++)
+    {
+        totalFitness += G->individuals[i].fitness;
+    }
+    return totalFitness / NB_POPULATION;
+}
+
 int isHospital(const Individual *I, int index)
 {
     int charIndex = index / BITS_IN_CHAR; /* Get the char index in the hospitals array */
@@ -147,7 +158,6 @@ void randomIndividual(Individual *I, const City *cities, int num_cities)
         random = (char)rand();    /* Get a random value (rand() output is truncated) */
         I->hospitals[i] = random; /* Assign the value to the new Individual. */
     }
-    setFitness(I, cities, num_cities);
     /* TODO: Test this function */
 }
 
@@ -175,6 +185,23 @@ void sortIndividuals(Generation *G)
     qsort(G->individuals, NB_POPULATION, sizeof(Individual), compareIndividuals);
 }
 
+void mutate(Individual *I, const City *cities, int num_cities)
+{
+    int i;
+    char random;
+    for (i = 0; i < HOSPITALS_ARRAY_SIZE; i++)
+    {
+        random = (char)rand(); /* Get a random value*/
+
+        /* With a MUTATION_PERCENT chance, flip the bits of the char */
+        if ((rand() % 100) / 100 < MUTATION_PERCENT)
+        {
+            /* ^= is a XOR */
+            I->hospitals[i] ^= random; /* Flip the bits where "random" has bits to 1 */
+        }
+    }
+}
+
 void nextGeneration(Generation *G, const City *cities, int num_cities)
 {
     /* Sort the individuals by fitness */
@@ -196,6 +223,13 @@ void nextGeneration(Generation *G, const City *cities, int num_cities)
         /* randomly fill the rest of the generation */
         randomIndividual(&G->individuals[i], cities, num_cities);
     }
+
+    for (i = 0; i < NB_POPULATION / TOP_PERCENT - 1; i++)
+    {
+        mutate(&G->individuals[i], cities, num_cities);
+        setFitness(&G->individuals[i], cities, num_cities);
+    }
+
     /* TODO: Test this function */
 }
 
@@ -219,5 +253,4 @@ void reproduce(const Individual *parentA, const Individual *parentB, ReproduceMe
         break;
     }
     }
-    setFitness(result, cities, num_cities);
 }

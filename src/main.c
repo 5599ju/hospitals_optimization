@@ -17,8 +17,13 @@ int main(int argc, char const *argv[])
 
     Generation generation;
     randomGeneration(&generation, cities, num_cities);
-    sortIndividuals(&generation);
-    printf("fitness of first: %d", generation.individuals[0].fitness);
+    int i;
+    for (i = 0; i < 10000; i++)
+    {
+        nextGeneration(&generation, cities, num_cities);
+        printf("average fitness: %d\n", getAverageFitness(&generation));
+    }
+    
 
     int x, y;
 
