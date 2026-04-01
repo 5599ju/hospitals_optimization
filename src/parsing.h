@@ -1,6 +1,8 @@
 #ifndef _PARSING_
 #define _PARSING_
 
+#define TOTAL_CITIES 34437
+
 /**
  * Structure to represent geographic coordinates
  */
@@ -18,6 +20,8 @@ typedef struct
     int population;
     Coords coordinates;
 } City;
+
+
 
 /**
  * Function to parse CSV file and populate city array
