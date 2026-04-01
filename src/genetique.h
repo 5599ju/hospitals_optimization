@@ -2,6 +2,7 @@
 #define __GENETIQUE__
 
 #include <limits.h>
+#include "parsing.h"
 #define NB_POPULATION 50
 #define TOP_PERCENT 25
 #define MUTATION_PERCENT 0.01
@@ -30,35 +31,46 @@ typedef enum ReproduceMethod
 } ReproduceMethod;
 
 /**
+ * Calculate the fitness of an individual, based on the cities and their population.
+ * Return the fitness value.
+ */
+int calculateFitness(const Individual *I, const City *cities, int num_cities);
+
+/**
  * Calculate the given Indiviual's fitness and set it in their fitness value.
  */
-void setFitness(Individual *I);
+void setFitness(Individual *I, const City *cities, int num_cities);
 
 /**
  * Checks if a hospital is in the city identified with the given index.
  * Return 0 if there isn't and 1 if there is.
  */
-int isHospital(Individual*I, int index);
+int isHospital(const Individual*I, int index);
 
 /**
  * Creates a new random individual.
  */
-void randomIndividual(Individual *I);
+void randomIndividual(Individual *I, const City *cities, int num_cities);
 
 /**
  * Creates a new individual based on the parents
  */
-void reproduce(const Individual *parentA, const Individual *parentB, ReproduceMethod method, Individual *result);
+void reproduce(const Individual *parentA, const Individual *parentB, ReproduceMethod method, Individual *result,  const City *cities, int num_cities);
 
 /**
  * Creates a generation with random individuals. Used for generation 0.
  */
-void randomGeneration(Generation *G);
+void randomGeneration(Generation *G, const City *cities, int num_cities);
+
+/**
+ * Sort the individuals of a generation by their fitness, in descending order.
+ */
+void sortIndividuals(Generation *G);
 
 /**
  * Create the next generation based on the individuals of the generation given.
  */
-void nextGeneration(Generation *G);
+void nextGeneration(Generation *G, const City *cities, int num_cities);
 
 /**
  * Calculates a random child between two Individuals, using the

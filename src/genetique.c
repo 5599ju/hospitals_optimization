@@ -1,11 +1,40 @@
 #include <stdlib.h>
 #include <string.h>
 #include "genetique.h"
+#include "parsing.h"
 
 /* The reproduction algorithm to use (from enum ReproduceMethod) */
 #define REPRODUCTION_ALGORITHM CROSSOVER
 
-int isHospital(Individual *I, int index)
+int calculateFitness(const Individual *I, const City *cities, int num_cities)
+{
+    /* fitness = 65141355 − habitant_desert − 5000 × nb_hopital + 4000 × nb_chru */
+    int nb_hopital = 0;
+    int nb_chru = 0;
+    int habitant_desert = 0;
+    int i;
+    for (i = 0; i < num_cities; i++)
+    {
+        if (isHospital(I, i))
+        {
+            nb_hopital++;
+            if (cities[i].population > 100000)
+            {
+                nb_chru++;
+            }
+        }
+    }
+
+    /* TODO: set habitant_desert */
+    return 65141355 - habitant_desert - 5000 * nb_hopital + 4000 * nb_chru;
+}
+
+void setFitness(Individual *I, const City *cities, int num_cities)
+{
+    I->fitness = calculateFitness(I, cities, num_cities);
+}
+
+int isHospital(const Individual *I, int index)
 {
     int charIndex = index / BITS_IN_CHAR; /* Get the char index in the hospitals array */
     int bitIndex = index % BITS_IN_CHAR;  /* Get the bit index in the char */
@@ -33,8 +62,6 @@ void crossoverChild(const Individual *A, const Individual *B, Individual *result
                                /* Example: 0b01011001 if random=0b11011011 and A.hospitals[i]=0b01111001 */
                                (B->hospitals[i] & (~random)); /* Where "random" has bits to 0, copy the bits of B into child */
     }
-
-    /* TODO: Calculate the fitness */
     /* TODO: Test this function */
 }
 
@@ -64,8 +91,6 @@ void onepointChild(const Individual *A, const Individual *B, Individual *result)
     memcpy(result->hospitals + cutoffIndex,
            last->hospitals + cutoffIndex,
            HOSPITALS_ARRAY_SIZE - cutoffIndex);
-
-    /* TODO: Calculate the fitness */
     /* TODO: Test this function */
 }
 
@@ -110,12 +135,10 @@ void twopointChild(const Individual *A, const Individual *B, Individual *result)
     memcpy(result->hospitals + fromPart1 + fromPart2,
            first->hospitals + charCount - fromPart3,
            fromPart3);
-
-    /* TODO: Calculate the fitness */
     /* TODO: Test this function */
 }
 
-void randomIndividual(Individual *I)
+void randomIndividual(Individual *I, const City *cities, int num_cities)
 {
     int i;
     char random;
@@ -124,16 +147,16 @@ void randomIndividual(Individual *I)
         random = (char)rand();    /* Get a random value (rand() output is truncated) */
         I->hospitals[i] = random; /* Assign the value to the new Individual. */
     }
-    /* TODO: Calculate the fitness */
+    setFitness(I, cities, num_cities);
     /* TODO: Test this function */
 }
 
-void randomGeneration(Generation *G)
+void randomGeneration(Generation *G, const City *cities, int num_cities)
 {
     int i;
     for (i = 0; i < NB_POPULATION; i++)
     {
-        randomIndividual(&G->individuals[i]); /* Fills the generation with random individuals */
+        randomIndividual(&G->individuals[i], cities, num_cities); /* Fills the generation with random individuals */
     }
     /* TODO: Test this function */
 }
@@ -147,47 +170,54 @@ int compareIndividuals(const void *a, const void *b)
     return individualB->fitness - individualA->fitness;
 }
 
-void nextGeneration(Generation *G)
+void sortIndividuals(Generation *G)
+{
+    qsort(G->individuals, NB_POPULATION, sizeof(Individual), compareIndividuals);
+}
+
+void nextGeneration(Generation *G, const City *cities, int num_cities)
 {
     /* Sort the individuals by fitness */
-    qsort(G->individuals, NB_POPULATION,
-        sizeof(Individual), compareIndividuals); 
+    sortIndividuals(G);
     int i;
     /* keep the top x% of the individuals and reproduce them */
     for (i = 0; i < NB_POPULATION / TOP_PERCENT - 1; i++)
     {
         /* reproduce the top individuals and replace x% of the population */
         reproduce(&G->individuals[i],
-            &G->individuals[i + 1],
-            REPRODUCTION_ALGORITHM,
-            &G->individuals[NB_POPULATION / TOP_PERCENT + i]);
+                  &G->individuals[i + 1],
+                  REPRODUCTION_ALGORITHM,
+                  &G->individuals[NB_POPULATION / TOP_PERCENT + i],
+                  cities,
+                  num_cities);
     }
     for (i = NB_POPULATION / TOP_PERCENT; i < NB_POPULATION; i++)
     {
         /* randomly fill the rest of the generation */
-        randomIndividual(&G->individuals[i]);
+        randomIndividual(&G->individuals[i], cities, num_cities);
     }
     /* TODO: Test this function */
 }
 
-void reproduce(const Individual *parentA, const Individual *parentB, ReproduceMethod method, Individual *result)
+void reproduce(const Individual *parentA, const Individual *parentB, ReproduceMethod method, Individual *result, const City *cities, int num_cities)
 {
     switch (method)
     {
-        case CROSSOVER:
-        {
-            crossoverChild(parentA, parentB, result);
-            break;
-        }
-        case ONEPOINT:
-        {
-            onepointChild(parentA, parentB, result);
-            break;
-        }
-        case TWOPOINT:
-        {
-            twopointChild(parentA, parentB, result);
-            break;
-        }
+    case CROSSOVER:
+    {
+        crossoverChild(parentA, parentB, result);
+        break;
     }
+    case ONEPOINT:
+    {
+        onepointChild(parentA, parentB, result);
+        break;
+    }
+    case TWOPOINT:
+    {
+        twopointChild(parentA, parentB, result);
+        break;
+    }
+    }
+    setFitness(result, cities, num_cities);
 }
