@@ -1,5 +1,5 @@
 #ifndef __INTERFACE_H
-#define __INTERFACE_
+#define __INTERFACE_H
 
 
 #define WINDOW_WIDTH (MLV_get_desktop_width()*0.7)
@@ -20,12 +20,24 @@ int convert_y(double lat);
 
 void create_window();
 
+void clear_window();
+
 void draw_city(int x, int y);
+
+void draw_all_cities(City *cities, int n);
 
 void draw_hospital(int x, int y);
 
 void draw_chru(int x, int y);
 
-/*void draw_map(Commune *communes, Individu ind, int n);*/
+void description(int nb_hospitals, 
+    int nb_chru, 
+    int desert_pop,
+    int desert_city, 
+    int fitness);
+
+void render(City *cities, int n_cities, Hospital *hospitals, int n_hospitals, CHRU *chrus, int n_chrus, int nb_hospitals, int nb_chru, int desert_pop, int desert_city, int fitness);
+
+void close_window();
 
 #endif
