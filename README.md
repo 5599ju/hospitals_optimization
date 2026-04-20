@@ -36,10 +36,7 @@ TODO
 TODO
 
 ### `interface.h`
-Fonctions draw_city, draw_city,draw_chru
-
-constantes MIN_LON, MAX_LAT, MIN_LAT, MAX_LAT définies à partir de la liste de points extrêmes de la France  `https://fr.wikipedia.org/wiki/Liste_de_points_extr%C3%AAmes_de_la_France`
-
+TODO
 
 ### `parsing.h`
 TODO
