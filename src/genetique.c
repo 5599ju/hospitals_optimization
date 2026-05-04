@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include "genetique.h"
@@ -47,22 +48,22 @@ int getAverageFitness(const Generation *G)
 
 int isHospital(const Individual *I, int index)
 {
-    int charIndex = index / BITS_IN_CHAR; /* Get the char index in the hospitals array */
-    int bitIndex = index % BITS_IN_CHAR;  /* Get the bit index in the char */
+    int unitIndex = index / BITS_IN_UNIT; /* Get the unit index in the hospitals array */
+    int bitIndex = index % BITS_IN_UNIT;  /* Get the bit index in the unit */
 
     /* Check if the bit is 1 */
-    return (I->hospitals[charIndex] >> bitIndex) & 1;
+    return (I->hospitals[unitIndex] >> bitIndex) & 1;
 }
 
 void crossoverChild(const Individual *A, const Individual *B, Individual *result)
 {
     int i;
-    char random; /* Random 8 bits. Not used as a char in the code. */
+    uint8_t random; /* Random 8 bits. */
 
     /* Fill the hospitals array */
     for (i = 0; i < HOSPITALS_ARRAY_SIZE; i++)
     {
-        random = (char)rand(); /* Get a random value (rand() output is truncated) */
+        random = (uint8_t)rand(); /* Get a random value (rand() output is truncated) */
 
         /*
          * Create the new child, that has mixed bits from A and B.
@@ -96,9 +97,9 @@ void onepointChild(const Individual *A, const Individual *B, Individual *result)
     /* Get a random cutoff index */
     int cutoffIndex = rand() % HOSPITALS_ARRAY_SIZE;
 
-    /* Copy the first cutoffIndex chars */
+    /* Copy the first cutoffIndex units */
     memcpy(result->hospitals, first->hospitals, cutoffIndex);
-    /* Copy the last chars */
+    /* Copy the last units */
     memcpy(result->hospitals + cutoffIndex,
            last->hospitals + cutoffIndex,
            HOSPITALS_ARRAY_SIZE - cutoffIndex);
@@ -124,17 +125,17 @@ void twopointChild(const Individual *A, const Individual *B, Individual *result)
 
     /*
      * Calculate a random proportion for each part, then convert it
-     * to an actual char count.
+     * to an actual unit count.
      */
-    int charCount = HOSPITALS_ARRAY_SIZE;
-    int fromPart1 = rand() % charCount;
-    int fromPart2 = rand() % charCount;
-    int fromPart3 = rand() % charCount;
+    int unitCount = HOSPITALS_ARRAY_SIZE;
+    int fromPart1 = rand() % unitCount;
+    int fromPart2 = rand() % unitCount;
+    int fromPart3 = rand() % unitCount;
     int total = fromPart1 + fromPart2 + fromPart3;
-    fromPart1 = (fromPart1 / total) * charCount;
-    fromPart2 = (fromPart2 / total) * charCount;
-    fromPart3 = charCount - (fromPart1 + fromPart2);
-    /* fromPart* variables now contain the exact amount of char in each part */
+    fromPart1 = (fromPart1 / total) * unitCount;
+    fromPart2 = (fromPart2 / total) * unitCount;
+    fromPart3 = unitCount - (fromPart1 + fromPart2);
+    /* fromPart* variables now contain the exact amount of unit in each part */
 
     /* Copy the first part */
     memcpy(result->hospitals, first->hospitals, fromPart1);
@@ -144,7 +145,7 @@ void twopointChild(const Individual *A, const Individual *B, Individual *result)
            fromPart2);
     /* Copy the third part */
     memcpy(result->hospitals + fromPart1 + fromPart2,
-           first->hospitals + charCount - fromPart3,
+           first->hospitals + unitCount - fromPart3,
            fromPart3);
     /* TODO: Test this function */
 }
@@ -152,10 +153,10 @@ void twopointChild(const Individual *A, const Individual *B, Individual *result)
 void randomIndividual(Individual *I, const City *cities, int num_cities)
 {
     int i;
-    char random;
+    uint8_t random;
     for (i = 0; i < HOSPITALS_ARRAY_SIZE; i++)
     {
-        random = (char)rand();    /* Get a random value (rand() output is truncated) */
+        random = (uint8_t)rand();    /* Get a random value (rand() output is truncated) */
         I->hospitals[i] = random; /* Assign the value to the new Individual. */
     }
     /* TODO: Test this function */
@@ -188,12 +189,12 @@ void sortIndividuals(Generation *G)
 void mutate(Individual *I, const City *cities, int num_cities)
 {
     int i;
-    char random;
+    uint8_t random;
     for (i = 0; i < HOSPITALS_ARRAY_SIZE; i++)
     {
-        random = (char)rand(); /* Get a random value*/
+        random = (uint8_t)rand(); /* Get a random value*/
 
-        /* With a MUTATION_PERCENT chance, flip the bits of the char */
+        /* With a MUTATION_PERCENT chance, flip the bits of the unit */
         if ((rand() % 100) / 100 < MUTATION_PERCENT)
         {
             /* ^= is a XOR */

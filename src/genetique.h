@@ -2,6 +2,7 @@
 #define __GENETIQUE__
 
 #include <limits.h>
+#include <stdint.h>
 #include "parsing.h"
 #define NB_POPULATION 50
 #define TOP_PERCENT 25
@@ -9,13 +10,13 @@
 
 #define NB_VILLE 34437
 /* CHAR_BIT should be 8, sizeof(char) should be 1 */
-#define BITS_IN_CHAR (CHAR_BIT * sizeof(char))             /* 8 */
-#define HOSPITALS_ARRAY_SIZE (NB_VILLE / BITS_IN_CHAR + 1) /* 4304 + 1 char */
+#define BITS_IN_UNIT 8 /* Number of bits in our unit (uint8_t) */
+#define HOSPITALS_ARRAY_SIZE (NB_VILLE / BITS_IN_UNIT + 1) /* 4304 + 1 char */
 
 typedef struct
 {
     int fitness;
-    unsigned char hospitals[HOSPITALS_ARRAY_SIZE];
+    uint8_t hospitals[HOSPITALS_ARRAY_SIZE]; /* Array of 'units' */
 } Individual;
 
 typedef struct
