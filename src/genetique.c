@@ -7,9 +7,18 @@
 /* The reproduction algorithm to use (from enum ReproduceMethod) */
 #define REPRODUCTION_ALGORITHM CROSSOVER
 
+/*
+ * Minimum numbers of inhabitants required in a city for an hospital
+ * to be considered a CHRU
+ */
+#define POPULATION_CHRU 80000
+
+/* Total amount of inhabitants */
+#define TOTAL_INHABITANTS 65141355
+
 int calculateFitness(const Individual *I, const City *cities, int num_cities)
 {
-    /* fitness = 65141355 − habitant_desert − 5000 × nb_hopital + 4000 × nb_chru */
+    /* fitness = TOTAL_INHABITANTS - habitant_desert - 5000 * nb_hopital + 4000 * nb_chru */
     int nb_hopital = 0;
     int nb_chru = 0;
     int habitant_desert = 0;
@@ -19,7 +28,7 @@ int calculateFitness(const Individual *I, const City *cities, int num_cities)
         if (isHospital(I, i))
         {
             nb_hopital++;
-            if (cities[i].population > 100000)
+            if (cities[i].population > POPULATION_CHRU)
             {
                 nb_chru++;
             }
@@ -27,7 +36,7 @@ int calculateFitness(const Individual *I, const City *cities, int num_cities)
     }
 
     /* TODO: set habitant_desert */
-    return 65141355 - habitant_desert - 5000 * nb_hopital + 4000 * nb_chru;
+    return TOTAL_INHABITANTS - habitant_desert - 5000 * nb_hopital + 4000 * nb_chru;
 }
 
 void setFitness(Individual *I, const City *cities, int num_cities)
