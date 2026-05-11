@@ -5,11 +5,13 @@
 
 MLV_Font* font = NULL;
 
-int convert_x(double lon){
+int convert_x(double lon)
+{
     return (int)((lon - MIN_LON) * (WINDOW_WIDTH - PANEL_LENGTH) / (MAX_LON - MIN_LON)); /* WINDOW_WIDTH - PANEL_LENGTH to leave space on the right panel */
 }
 
-int convert_y(double lat){
+int convert_y(double lat)
+{
     return (int)((MAX_LAT - lat) * WINDOW_HEIGHT / (MAX_LAT - MIN_LAT)); /* (MAX_LAT - lat) as latitude increases upward for the north, but in screen coordinate y increases downward*/
 }
 
@@ -66,8 +68,8 @@ void description(int nb_hospitals,
     {
 
     char buffer[256];
-    int x = WINDOW_WIDTH - 310;
-    int y = 50;
+    int x = WINDOW_WIDTH - PANEL_LENGTH + 20;
+    int y = WINDOW_HEIGHT * 0.1;
 
     /* Calculate the percent of desert population and desert cities */
     double desert_pop_percent = 100.0 * (double)desert_pop / (double)NB_INHABITANTS;
@@ -77,28 +79,28 @@ void description(int nb_hospitals,
     MLV_draw_text_with_font(x, y, buffer, font, MLV_COLOR_BLACK);
 
     snprintf(buffer, sizeof(buffer), "%d  C.H.R.U.", nb_chru);
-    MLV_draw_text_with_font(x, y + 30, buffer, font, MLV_COLOR_BLACK);
+    MLV_draw_text_with_font(x, y + OFFSET_Y, buffer, font, MLV_COLOR_BLACK);
 
     snprintf(buffer, sizeof(buffer), "%d  Habitants éloignés", desert_pop);
-    MLV_draw_text_with_font(x, y + 70, buffer, font, MLV_COLOR_BLACK);
+    MLV_draw_text_with_font(x, y + OFFSET_Y * 2, buffer, font, MLV_COLOR_BLACK);
 
     snprintf(buffer, sizeof(buffer), "%.2f %%  De la pop en désert médical", desert_pop_percent);
-    MLV_draw_text_with_font(x, y + 100, buffer, font, MLV_COLOR_BLACK);
+    MLV_draw_text_with_font(x, y + OFFSET_Y * 3, buffer, font, MLV_COLOR_BLACK);
 
     snprintf(buffer, sizeof(buffer), "%d  Villes éloignées", desert_city);
-    MLV_draw_text_with_font(x, y + 140, buffer, font, MLV_COLOR_BLACK);
+    MLV_draw_text_with_font(x, y + OFFSET_Y * 4, buffer, font, MLV_COLOR_BLACK);
 
     snprintf(buffer, sizeof(buffer), "%.2f %%  De communes éloignées", desert_city_percent);
-    MLV_draw_text_with_font(x, y + 170, buffer, font, MLV_COLOR_BLACK);
+    MLV_draw_text_with_font(x, y + OFFSET_Y * 5, buffer, font, MLV_COLOR_BLACK);
 
     snprintf(buffer, sizeof(buffer), "FITNESS %d", fitness);
-    MLV_draw_text_with_font(x, y + 210, buffer, font, MLV_COLOR_BLACK);
+    MLV_draw_text_with_font(x, y + OFFSET_Y * 6, buffer, font, MLV_COLOR_BLACK);
 
     snprintf(buffer, sizeof(buffer), "Taille population:  %d", population);
-    MLV_draw_text_with_font(x, y + 250, buffer, font, MLV_COLOR_BLACK);
+    MLV_draw_text_with_font(x, y + OFFSET_Y * 7, buffer, font, MLV_COLOR_BLACK);
 
     snprintf(buffer, sizeof(buffer), "Fitness moyenne:  %ld", mean_fitness);
-    MLV_draw_text_with_font(x, y + 280, buffer, font, MLV_COLOR_BLACK);
+    MLV_draw_text_with_font(x, y + OFFSET_Y * 8, buffer, font, MLV_COLOR_BLACK);
 
     MLV_actualise_window();
 }

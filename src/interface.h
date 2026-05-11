@@ -5,7 +5,8 @@
 
 #define WINDOW_WIDTH (MLV_get_desktop_width()*0.7)
 #define WINDOW_HEIGHT (MLV_get_desktop_height()*0.7)
-#define PANEL_LENGTH 330
+#define PANEL_LENGTH WINDOW_WIDTH * 0.3
+#define OFFSET_Y WINDOW_HEIGHT*0.05
 
 /* min and max are determined from the csv file*/
 #define MIN_LAT 41.0
