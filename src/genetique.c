@@ -226,27 +226,29 @@ void nextGeneration(Generation *G, const City *cities, int num_cities)
     sortIndividuals(G);
     int i;
     /* keep the top x% of the individuals and reproduce them */
-    for (i = 0; i < NB_POPULATION / TOP_PERCENT - 1; i++)
+    int nonTopIndex = (int) NB_POPULATION * TOP_PERCENT;
+    for (i = 0; i < nonTopIndex - 1; i++)
     {
         /* reproduce the top individuals and replace x% of the population */
         reproduce(&G->individuals[i],
                   &G->individuals[i + 1],
                   REPRODUCTION_ALGORITHM,
-                  &G->individuals[NB_POPULATION / TOP_PERCENT + i],
+                  &G->individuals[nonTopIndex + i],
                   cities,
                   num_cities);
     }
-    for (i = NB_POPULATION / TOP_PERCENT; i < NB_POPULATION; i++)
+    for (i = nonTopIndex * 2; i < NB_POPULATION; i++)
     {
         /* randomly fill the rest of the generation */
         randomIndividual(&G->individuals[i], cities, num_cities);
     }
 
-    for (i = 0; i < NB_POPULATION / TOP_PERCENT - 1; i++)
+    for (i = nonTopIndex; i < NB_POPULATION; i++)
     {
         mutate(&G->individuals[i], cities, num_cities);
-        setFitness(&G->individuals[i], cities, num_cities);
     }
+    for (i = 0; i < NB_POPULATION; i++)
+        setFitness(&G->individuals[i], cities, num_cities);
 
     /* TODO: Test this function */
 }
