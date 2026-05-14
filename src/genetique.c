@@ -236,7 +236,6 @@ void mutate(Individual *I, const City *cities, int num_cities)
 {
     int i;
     /* uint8_t random; */
-    uint8_t randomBitIndex;
     for (i = 0; i < HOSPITALS_ARRAY_SIZE; i++)
     {
         /* random = (uint8_t)rand(); */ /* Get a random value*/
@@ -244,9 +243,8 @@ void mutate(Individual *I, const City *cities, int num_cities)
         /* With a MUTATION_PERCENT chance, flip the bits of the unit */
         if ((rand() % 10000) / 10000.0 < MUTATION_PERCENT)
         {
-            int randomIndex = rand() % 8;
-            I->hospitals[i] = reverse_bit(I->hospitals[i], randomIndex);
-            /* randomBitIndex = rand() % BITS_IN_UNIT; */
+            int randomBitIndex = rand() % BITS_IN_UNIT;
+            I->hospitals[i] = reverse_bit(I->hospitals[i], randomBitIndex);
             /* ^= is a XOR */
             /* I->hospitals[i] ^= random; */ /* Flip the bits where "random" has bits to 1 */
         }

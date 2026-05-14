@@ -20,7 +20,7 @@ int main(int argc, char const *argv[])
     for (i = 0; i < 10000; i++)
     {
         nextGeneration(&generation, cities, num_cities);
-        printf("Generation %d - average fitness: %ld\n", i + 1, getAverageFitness(&generation));
+        printf("Generation %d - average fitness: %lld\n", i + 1, getAverageFitness(&generation));
     }
     
 
