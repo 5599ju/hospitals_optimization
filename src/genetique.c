@@ -1,9 +1,10 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdio.h>
 #include "genetique.h"
 #include "parsing.h"
+
+/* --- CONFIGURATION --- */
 
 /* The reproduction algorithm to use (from enum ReproduceMethod) */
 #define REPRODUCTION_ALGORITHM TWOPOINT
@@ -23,6 +24,13 @@
 #define DEBUG_LVL_VERBOSE 2
 /* Debug logging. Use DEBUG_LVL_* values */
 #define DEBUG DEBUG_LVL_OFF
+
+/* --- CODE --- */
+
+/* Include stdio.h for printf only if debugging is enabled */
+#if DEBUG > DEBUG_LVL_OFF
+#include <stdio.h>
+#endif
 
 long long int calculateFitness(const Individual *I, const City *cities, int num_cities)
 {
@@ -258,8 +266,8 @@ void nextGeneration(Generation *G, const City *cities, int num_cities)
     int i;
 
     #if DEBUG >= DEBUG_LVL_NORMAL
-    printf("Fitness Top 1: %ld\n", G->individuals[0].fitness);
-    printf("Fitness Top 50: %ld\n", G->individuals[49].fitness);
+    printf("Fitness Top 1: %lld\n", G->individuals[0].fitness);
+    printf("Fitness Top 50: %lld\n", G->individuals[49].fitness);
     #endif
 
     /* Keep the top x% of the individuals and reproduce them */
