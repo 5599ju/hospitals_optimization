@@ -179,6 +179,11 @@ void randomIndividual(Individual *I, const City *cities, int num_cities)
     /* TODO: Test this function */
 }
 
+
+int reverse_bit(int value, int index) {
+    return value ^ (1 << index);
+}
+
 void randomGeneration(Generation *G, const City *cities, int num_cities)
 {
     int i;
@@ -206,16 +211,20 @@ void sortIndividuals(Generation *G)
 void mutate(Individual *I, const City *cities, int num_cities)
 {
     int i;
-    uint8_t random;
+    /* uint8_t random; */
+    uint8_t randomBitIndex;
     for (i = 0; i < HOSPITALS_ARRAY_SIZE; i++)
     {
-        random = (uint8_t)rand(); /* Get a random value*/
+        /* random = (uint8_t)rand(); */ /* Get a random value*/
 
         /* With a MUTATION_PERCENT chance, flip the bits of the unit */
-        if ((rand() % 100) / 100 < MUTATION_PERCENT)
+        if ((rand() % 10000) / 10000.0 < MUTATION_PERCENT)
         {
+            int randomIndex = rand() % 8;
+            I->hospitals[i] = reverse_bit(I->hospitals[i], randomIndex);
+            /* randomBitIndex = rand() % BITS_IN_UNIT; */
             /* ^= is a XOR */
-            I->hospitals[i] ^= random; /* Flip the bits where "random" has bits to 1 */
+            /* I->hospitals[i] ^= random; */ /* Flip the bits where "random" has bits to 1 */
         }
     }
 }

@@ -1,11 +1,10 @@
 #ifndef __GENETIQUE__
 #define __GENETIQUE__
 
-#include <limits.h>
 #include <stdint.h>
 #include "parsing.h"
 #define NB_POPULATION 50
-#define TOP_PERCENT 25
+#define TOP_PERCENT 0.25
 #define MUTATION_PERCENT 0.01
 
 #define NB_VILLE 34437
@@ -106,5 +105,11 @@ void onepointChild(const Individual *A, const Individual *B, Individual *result)
  * (or the other way around).
  */
 void twopointChild(const Individual *A, const Individual *B, Individual *result);
+
+/**
+ * Reverses the bit at index 'index' for value.
+ * Returns the value with the reversed bit.
+ */
+int reverse_bit(int value, int index);
 
 #endif
