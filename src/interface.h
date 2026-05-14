@@ -3,20 +3,23 @@
 
 #include "parsing.h"
 
-#define WINDOW_WIDTH (MLV_get_desktop_width()*0.7)
-#define WINDOW_HEIGHT (MLV_get_desktop_height()*0.7)
-#define PANEL_LENGTH WINDOW_WIDTH * 0.3
-#define OFFSET_Y WINDOW_HEIGHT*0.05
+#define WINDOW_WIDTH (int)(MLV_get_desktop_width()*0.7)
+#define WINDOW_HEIGHT (int)(MLV_get_desktop_height()*0.8)
+#define PANEL_LENGTH (int)(WINDOW_WIDTH * 0.3)
+#define OFFSET_Y (int)(WINDOW_HEIGHT*0.05)
 
-/* min and max are determined from the csv file*/
-#define MIN_LAT 41.0
-#define MAX_LAT 51.5
-#define MIN_LON -5.5 
-#define MAX_LON 10
+/* min/max of longitude and latitude extracted from the csv file */
+#define MIN_LAT 42.356
+#define MAX_LAT 51.073
+#define MIN_LON -5.085
+#define MAX_LON 8.186
 
+
+/* Radius of the circles representing each location */
 #define RADIUS_CITY 1
-#define RADIUS_HOSPITAL 10
-#define RADIUS_CHRU 15
+#define RADIUS_HOSPITAL 5
+#define RADIUS_CHRU 10
+#define MAX_RADIUS RADIUS_CHRU /* for normalization */
 
 #define NB_INHABITANTS 65141355
 #define NB_CITIES 34437
@@ -24,7 +27,7 @@
 
 /**
  * Convert lon and lat into (x, y) coordinates in pixels
- * Normalize lon and lat, and scale to the window size -> multiplying by WINDOW_WIDTH - PANEL_LENGTH and WINDOW_HEIGHT
+ * Normalize lon and lat and scale to the window size
  * MIN_LON <-> 0 and MAX_LON <-> WINDOW_WIDTH - PANEL_LENGTH
  * MIN_LAT <-> WINDOW_HEIGHT and MAX_LAT <-> 0
  */
