@@ -17,8 +17,12 @@
 /* Total amount of inhabitants */
 #define TOTAL_INHABITANTS 65141355
 
-/* Enable debug logging */
-#define DEBUG 0
+/* Debug level constants */
+#define DEBUG_LVL_OFF 0
+#define DEBUG_LVL_NORMAL 1
+#define DEBUG_LVL_VERBOSE 2
+/* Debug logging. Use DEBUG_LVL_* values */
+#define DEBUG DEBUG_LVL_OFF
 
 long long int calculateFitness(const Individual *I, const City *cities, int num_cities)
 {
@@ -39,7 +43,7 @@ long long int calculateFitness(const Individual *I, const City *cities, int num_
         }
     }
 
-    #if DEBUG == 1
+    #if DEBUG >= DEBUG_LVL_VERBOSE
     printf("debug: hospitals=%d\n", nb_hopital);
     #endif
 
@@ -254,11 +258,17 @@ void nextGeneration(Generation *G, const City *cities, int num_cities)
     /* Sort the individuals by fitness */
     sortIndividuals(G);
     int i;
-    /* keep the top x% of the individuals and reproduce them */
+
+    #if DEBUG >= DEBUG_LVL_NORMAL
+    printf("Fitness Top 1: %ld\n", G->individuals[0].fitness);
+    printf("Fitness Top 50: %ld\n", G->individuals[49].fitness);
+    #endif
+
+    /* Keep the top x% of the individuals and reproduce them */
     int nonTopIndex = (int) NB_POPULATION * TOP_PERCENT;
     for (i = 0; i < nonTopIndex - 1; i++)
     {
-        /* reproduce the top individuals and replace x% of the population */
+        /* Reproduce the top individuals and replace x% of the population */
         reproduce(&G->individuals[i],
                   &G->individuals[i + 1],
                   REPRODUCTION_ALGORITHM,
@@ -266,18 +276,23 @@ void nextGeneration(Generation *G, const City *cities, int num_cities)
                   cities,
                   num_cities);
     }
+
+    /* Randomly fill the rest of the generation */
     for (i = nonTopIndex * 2; i < NB_POPULATION; i++)
     {
-        /* randomly fill the rest of the generation */
         randomIndividual(&G->individuals[i], cities, num_cities);
     }
 
+    /* Mutate all non-top x% individuals */
     for (i = nonTopIndex; i < NB_POPULATION; i++)
     {
         mutate(&G->individuals[i], cities, num_cities);
     }
-    for (i = 0; i < NB_POPULATION; i++)
+
+    /* Finally, calculate and update the fitness for all individuals */
+    for (i = 0; i < NB_POPULATION; i++) {
         setFitness(&G->individuals[i], cities, num_cities);
+    }
 
     /* TODO: Test this function */
 }
