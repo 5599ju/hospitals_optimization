@@ -169,6 +169,26 @@ void twopointChild(const Individual *A, const Individual *B, Individual *result)
 
 void randomIndividual(Individual *I, const City *cities, int num_cities)
 {
+    int i, j;
+    /* uint8_t random; */
+    for (i = 0; i < HOSPITALS_ARRAY_SIZE; i++)
+    {
+        I->hospitals[i] = 0;
+        for (j = 0 ; j < BITS_IN_UNIT; j++) {
+            double percentage = (rand() % 10000) / 10000.0;
+            if (percentage < 0.1) {
+                /* Reverse the bit at index j */
+                I->hospitals[i] = reverse_bit(I->hospitals[i], j);
+            }
+        }
+        /* random = (uint8_t)rand();  */   /* Get a random value (rand() output is truncated) */
+        /* I->hospitals[i] = random; */ /* Assign the value to the new Individual. */
+    }
+    /* TODO: Test this function */
+}
+
+void randomIndividual2(Individual *I, const City *cities, int num_cities)
+{
     int i;
     uint8_t random;
     for (i = 0; i < HOSPITALS_ARRAY_SIZE; i++)
