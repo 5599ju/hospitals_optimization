@@ -15,7 +15,7 @@
 
 typedef struct
 {
-    int fitness;
+    long long fitness;
     uint8_t hospitals[HOSPITALS_ARRAY_SIZE]; /* Array of 'units' */
 } Individual;
 
@@ -35,7 +35,7 @@ typedef enum ReproduceMethod
  * Calculate the fitness of an individual, based on the cities and their population.
  * Return the fitness value.
  */
-int calculateFitness(const Individual *I, const City *cities, int num_cities);
+long long calculateFitness(const Individual *I, const City *cities, int num_cities);
 
 /**
  * Calculate the given Indiviual's fitness and set it in their fitness value.
@@ -45,7 +45,7 @@ void setFitness(Individual *I, const City *cities, int num_cities);
 /**
  * Calculate the average fitness of a generation and return it.
  */
-int getAverageFitness(const Generation *G);
+long long getAverageFitness(const Generation *G);
 
 /**
  * Checks if a hospital is in the city identified with the given index.

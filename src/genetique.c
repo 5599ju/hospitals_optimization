@@ -1,11 +1,12 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 #include "genetique.h"
 #include "parsing.h"
 
 /* The reproduction algorithm to use (from enum ReproduceMethod) */
-#define REPRODUCTION_ALGORITHM CROSSOVER
+#define REPRODUCTION_ALGORITHM TWOPOINT
 
 /*
  * Minimum numbers of inhabitants required in a city for an hospital
@@ -16,7 +17,10 @@
 /* Total amount of inhabitants */
 #define TOTAL_INHABITANTS 65141355
 
-int calculateFitness(const Individual *I, const City *cities, int num_cities)
+/* Enable debug logging */
+#define DEBUG 0
+
+long long int calculateFitness(const Individual *I, const City *cities, int num_cities)
 {
     /* fitness = TOTAL_INHABITANTS - habitant_desert - 5000 * nb_hopital + 4000 * nb_chru */
     int nb_hopital = 0;
@@ -35,6 +39,10 @@ int calculateFitness(const Individual *I, const City *cities, int num_cities)
         }
     }
 
+    #if DEBUG == 1
+    printf("debug: hospitals=%d\n", nb_hopital);
+    #endif
+
     /* TODO: set habitant_desert */
     return TOTAL_INHABITANTS - habitant_desert - 5000 * nb_hopital + 4000 * nb_chru;
 }
@@ -44,9 +52,9 @@ void setFitness(Individual *I, const City *cities, int num_cities)
     I->fitness = calculateFitness(I, cities, num_cities);
 }
 
-int getAverageFitness(const Generation *G)
+long long getAverageFitness(const Generation *G)
 {
-    int totalFitness = 0;
+    long long totalFitness = 0;
     int i;
     for (i = 0; i < NB_POPULATION; i++)
     {
