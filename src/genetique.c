@@ -181,6 +181,12 @@ void twopointChild(const Individual *A, const Individual *B, Individual *result)
 
 void randomIndividual(Individual *I, const City *cities, int num_cities)
 {
+    /*
+     * TODO: Check this function for potential performance problems, due to
+     * nested for loop (HOSPITALS_ARRAY_SIZE * BITS_IN_UNIT).
+     * Maybe something like the mutate() function could be better (a simple
+     * HOSPITALS_ARRAY_SIZE loop. Downside: can only reverse 1 bit per UNIT).
+     */
     int i, j;
     /* uint8_t random; */
     for (i = 0; i < HOSPITALS_ARRAY_SIZE; i++)
