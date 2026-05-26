@@ -8,8 +8,8 @@
  */
 typedef struct
 {
-    float lat;
-    float lon;
+    double lat;
+    double lon;
 } Coords;
 
 /**
@@ -20,8 +20,6 @@ typedef struct
     int population;
     Coords coordinates;
 } City;
-
-
 
 /**
  * Function to parse CSV file and populate city array

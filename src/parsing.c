@@ -55,6 +55,7 @@ void parse_csv(const char *filename, City cities[], int *num_cities)
         City *city = &cities[row - 1];
         char *value = strtok(line, ",");
         col = 0;
+
         while (value)
         {
             switch (col)
@@ -65,11 +66,11 @@ void parse_csv(const char *filename, City cities[], int *num_cities)
                 break;
             /* Parse the latitude */
             case 8:
-                city->coordinates.lat = atof(value);
+                city->coordinates.lat = strtod(value, NULL);
                 break;
             /* Parse the longitude */
             case 9:
-                city->coordinates.lon = atof(value);
+                city->coordinates.lon = strtod(value, NULL);
                 break;
             default:
                 break;
@@ -88,4 +89,3 @@ void parse_csv(const char *filename, City cities[], int *num_cities)
 
     close_file(file);
 }
-
