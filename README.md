@@ -1,12 +1,14 @@
-# Projet_multi
+# Projet multidisciplinaire
 
 ## Présentation
+
+Ce projet s'appuie sur un algorithme génétique pour proposer une répartition optimale de l'implantation des hopitaux en France métropolitaine hors Corse.
 
 TODO
 
 ## Prerequis
 - Necessite la Librairie MLV
-> Ce referrer à [ce lien](http://www-igm.univ-mlv.fr/~boussica/mlv/api/English/html/download.html)
+> Se referrer à [ce lien](http://www-igm.univ-mlv.fr/~boussica/mlv/api/English/html/download.html)
 - Un environnement de travail permettant la compilation et l'exécution de code en C
 - Python installé sur l'environnement de travail
 > Se referrer à [ce lien](https://www.python.org/downloads/)

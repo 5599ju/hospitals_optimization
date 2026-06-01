@@ -1,18 +1,22 @@
-#include <MLV/MLV_all.h>
 #include <stdio.h>
+#include <stdlib.h>
+
 #include <time.h>
 #include "genetique.h"
+#include "parsing.h"
 #include "interface.h"
 #include "parsing.h"
 
 int main(int argc, char const *argv[])
 {
+    City cities[TOTAL_CITIES];
+    int num_cities;
+
+    parse_cities_csv("data/cities.csv", cities, &num_cities);
+    parse_neighborhoods_csv("data/neighborhoods.csv", cities);
+
     /* Set the random seed */
     srand(time(NULL));
-
-    City cities[TOTAL_CITIES];
-    int num_cities = 0;
-    parse_csv("./data/communes-france-metrople-2025.csv", cities, &num_cities);
 
     Generation generation;
     randomGeneration(&generation, cities, num_cities);
@@ -22,12 +26,9 @@ int main(int argc, char const *argv[])
         nextGeneration(&generation, cities, num_cities);
         printf("Generation %d - average fitness: %lld\n", i + 1, getAverageFitness(&generation));
     }
-    
 
-    int x, y;
-
-    MLV_create_window("hopitaux", NULL, 1200, 800);
-    MLV_wait_mouse(&x, &y);
-    MLV_free_window();
+    create_window();
+    render(cities, num_cities, 3002, 6, 10979192, 5232, 39176163, 50, 0);
+    close_window();
     return 0;
 }
