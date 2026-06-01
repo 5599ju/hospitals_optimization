@@ -13,9 +13,9 @@ int main(int argc, char const *argv[])
         return 1;
     }
 
-    parse_cities("./data/communes-france-metrople-2025.csv", cities);
-    write_city_csv("./data/cities.csv", cities);
-    create_neighborhood_csv("./data/neighborhoods.csv", cities);
+    parse_cities("../data/communes-france-metrople-2025.csv", cities);
+    write_city_csv("../data/cities.csv", cities);
+    create_neighborhood_csv("../data/neighborhoods.csv", cities);
 
     free(cities);
     return 0;
