@@ -39,6 +39,7 @@ FILE *write_file(const char *filename)
     return file;
 }
 
+/* Function to calculate the distance between two cities with haversine formula */
 double calculate_distance(City city1, City city2)
 {
     double lat1 = city1.coordinates.lat;
@@ -55,6 +56,7 @@ double calculate_distance(City city1, City city2)
     return 6371000 * central_angle;
 }
 
+/* Function to check if two cities are within 10 km of each other */
 int is_within_10km(City city1, City city2)
 {
     double distance = calculate_distance(city1, city2);
@@ -113,7 +115,6 @@ void parse_cities(const char *filename, City cities[])
             col++;
         }
 
-        /* Store the parsed city in the array */
         row++;
     }
 
@@ -130,6 +131,7 @@ void write_city_csv(const char *output_filename, City cities[])
 
     int i;
 
+    /* Write each city's data to the CSV file */
     for (i = 0; i < MAX_CITIES; i++)
     {
         fprintf(file, "%d,%lf,%lf\n",
@@ -163,6 +165,7 @@ void create_neighborhood_csv(const char *output_filename, City cities[])
         int total_population = cities[i].population;
         int nb_neighbors = 0;
 
+        /* Check each city to see if it's a neighbor */
         for (j = 0; j < MAX_CITIES; j++)
         {
             if (j == i)
@@ -172,13 +175,14 @@ void create_neighborhood_csv(const char *output_filename, City cities[])
 
             if (is_within_10km(cities[i], cities[j]))
             {
-                total_population += cities[j].population;
-                neighbors[nb_neighbors++] = j;
+                total_population += cities[j].population; /* Add the population of the neighboring city */
+                neighbors[nb_neighbors++] = j;            /* Store the index of the neighboring city */
             }
         }
 
         fprintf(file, "%d", total_population);
 
+        /* Write the indices of neighboring cities */
         for (k = 0; k < nb_neighbors; k++)
         {
             fprintf(file, ",%d", neighbors[k]);

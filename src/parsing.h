@@ -13,17 +13,25 @@ typedef struct
 } Coords;
 
 /**
- * Structure to represent a city with a population and geographic coordinates
+ * Structure to represent a city with its population, coordinates and neighbors
  */
 typedef struct
 {
     int population;
     Coords coordinates;
+    int neighborhood_population;
+    int *neighbors;
+    int nb_neighbors;
 } City;
 
 /**
- * Function to parse CSV file and populate city array
+ * Function to parse city data from a CSV file
  */
-void parse_csv(const char *filename, City cities[], int *num_cities);
+void parse_cities_csv(const char *filename, City cities[], int *num_cities);
+
+/**
+ * Function to parse neighborhood data from a CSV file
+ */
+void parse_neighborhoods_csv(const char *filename, City cities[]);
 
 #endif
