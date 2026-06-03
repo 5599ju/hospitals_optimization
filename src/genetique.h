@@ -32,14 +32,22 @@ typedef enum ReproduceMethod
 
 /**
  * Calculate the fitness of an individual, based on the cities and their population.
+ * The number of inhabitants in medical desert must be passed as well.
  * Return the fitness value.
  */
-long long calculateFitness(const Individual *I, const City *cities, int num_cities);
+long long calculateFitness(const Individual *I, const City *cities, int num_cities, int inhabitantsDesert);
 
 /**
  * Calculate the given Indiviual's fitness and set it in their fitness value.
  */
-void setFitness(Individual *I, const City *cities, int num_cities);
+void setFitness(Individual *I, const City *cities, int num_cities, int inhabitantsDesert);
+
+/**
+ * Calculate the number of inhabitants in a medical desert for the given individual.
+ * A city is in a medical desert if it has no hospital and none of its neighbors have a hospital.
+ * Returns the total population of all such cities.
+ */
+int calculateInhabitantsDesert(const Individual *I, const City *cities, int num_cities);
 
 /**
  * Calculate the average fitness of a generation and return it.

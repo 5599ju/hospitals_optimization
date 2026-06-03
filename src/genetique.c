@@ -32,12 +32,40 @@
 #include <stdio.h>
 #endif
 
-long long int calculateFitness(const Individual *I, const City *cities, int num_cities)
+int calculateInhabitantsDesert(const Individual *I, const City *cities, int num_cities)
+{
+    int inhabitantsDesert = 0;
+    int i, j;
+    for (i = 0; i < num_cities; i++)
+    {
+        /* If the city itself has a hospital, it is covered */
+        if (isHospital(I, i))
+            continue;
+
+        int hasNearbyHospital = 0;
+        for (j = 0; j < cities[i].nb_neighbors; j++)
+        {
+            int neighborIndex = cities[i].neighbors[j];
+            if (isHospital(I, neighborIndex))
+            {
+                hasNearbyHospital = 1;
+                break;
+            }
+        }
+
+        if (!hasNearbyHospital)
+        {
+            inhabitantsDesert += cities[i].population;
+        }
+    }
+    return inhabitantsDesert;
+}
+
+long long int calculateFitness(const Individual *I, const City *cities, int num_cities, int inhabitantsDesert)
 {
     /* fitness = TOTAL_INHABITANTS - habitant_desert - 5000 * nb_hopital + 4000 * nb_chru */
     int nb_hopital = 0;
     int nb_chru = 0;
-    int habitant_desert = 0;
     int i;
     for (i = 0; i < num_cities; i++)
     {
@@ -55,13 +83,12 @@ long long int calculateFitness(const Individual *I, const City *cities, int num_
     printf("debug: hospitals=%d\n", nb_hopital);
     #endif
 
-    /* TODO: set habitant_desert */
-    return TOTAL_INHABITANTS - habitant_desert - 5000 * nb_hopital + 4000 * nb_chru;
+    return TOTAL_INHABITANTS - inhabitantsDesert - 5000 * nb_hopital + 4000 * nb_chru;
 }
 
-void setFitness(Individual *I, const City *cities, int num_cities)
+void setFitness(Individual *I, const City *cities, int num_cities, int inhabitantsDesert)
 {
-    I->fitness = calculateFitness(I, cities, num_cities);
+    I->fitness = calculateFitness(I, cities, num_cities, inhabitantsDesert);
 }
 
 long long getAverageFitness(const Generation *G)
@@ -303,7 +330,8 @@ void nextGeneration(Generation *G, const City *cities, int num_cities)
 
     /* Finally, calculate and update the fitness for all individuals */
     for (i = 0; i < NB_POPULATION; i++) {
-        setFitness(&G->individuals[i], cities, num_cities);
+        int inhabitantsDesert = calculateInhabitantsDesert(&G->individuals[i], cities, num_cities);
+        setFitness(&G->individuals[i], cities, num_cities, inhabitantsDesert);
     }
 
     /* TODO: Test this function */
