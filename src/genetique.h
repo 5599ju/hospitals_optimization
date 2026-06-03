@@ -25,6 +25,15 @@ typedef struct
     Individual individuals[NB_POPULATION];
 } Generation;
 
+typedef struct
+{
+    Individual *individual;
+    int hospitals;
+    int chrus;
+    int desert_population;
+    int desert_cities;
+} TopIndividualStats;
+
 typedef enum ReproduceMethod
 {
     CROSSOVER,
@@ -33,11 +42,21 @@ typedef enum ReproduceMethod
 } ReproduceMethod;
 
 /**
+ * Initializes the first generation by making the passed generation filled with
+ * random individuals.
+ * Then, computes and updates the individuals' fitness.
+ */
+void initialize_generation(Generation *G, City *cities, int num_cities);
+
+/**
  * Calculate the fitness of an individual, based on the cities and their population.
  * The number of inhabitants in medical desert must be passed as well.
  * Return the fitness value.
+ * ---
+ * If hospitals is not NULL, affects it the count of hospitals.
+ * If chrus is not NULL, affects it the count of CHRUs.
  */
-long long calculateFitness(const Individual *I, const City *cities, int num_cities, int inhabitantsDesert);
+long long calculateFitness(const Individual *I, const City *cities, int num_cities, int desert_population, int *hospitals, int *chrus);
 
 /**
  * Calculate the given Indiviual's fitness and set it in their fitness value.
@@ -48,8 +67,10 @@ void setFitness(Individual *I, const City *cities, int num_cities, int inhabitan
  * Calculate the number of inhabitants in a medical desert for the given individual.
  * A city is in a medical desert if it has no hospital and none of its neighbors have a hospital.
  * Returns the total population of all such cities.
+ * ---
+ * If desert_cities is not NULL, affects it the count of desert cities calculated.
  */
-int calculateInhabitantsDesert(const Individual *I, const City *cities, int num_cities);
+int calculate_desert_population(const Individual *I, const City *cities, int num_cities, int *desert_cities);
 
 /**
  * Calculate the average fitness of a generation and return it.
@@ -57,10 +78,17 @@ int calculateInhabitantsDesert(const Individual *I, const City *cities, int num_
 long long getAverageFitness(const Generation *G);
 
 /**
- * Checks if a hospital is in the city identified with the given index.
+ * Checks if a hospital or CHRU is in the city identified with the given index.
  * Return 0 if there isn't and 1 if there is.
  */
 int isHospital(const Individual *I, int index);
+
+/**
+ * Says if the passed city population makes it so that the city would host
+ * a CHRU instead of an hospital.
+ * Return 0 if it would be a simple hospital, and 1 if it would be a CHRU.
+ */
+int is_chru_by_population(int city_population);
 
 /**
  * Creates a new random individual.
@@ -89,8 +117,9 @@ void mutate(Individual *I, const City *cities, int num_cities);
 
 /**
  * Create the next generation based on the individuals of the generation given.
+ * Updates top_individual_stats.
  */
-void nextGeneration(Generation *G, const City *cities, int num_cities);
+void nextGeneration(Generation *G, const City *cities, int num_cities, TopIndividualStats *top_individual_stats);
 
 /**
  * Calculates a random child between two Individuals, using the
@@ -129,5 +158,11 @@ int reverse_bit(int value, int index);
  * Does this the amount of times specified.
  */
 void try_improving_individual(Individual *I, const City *cities, int num_cities, int iterations);
+
+/**
+ * Select a parent index using tournament selection.
+ * Picks TOURNAMENT_SIZE individuals at random and returns the index of the best one.
+ */
+int selectParentIndex(const Generation *G);
 
 #endif

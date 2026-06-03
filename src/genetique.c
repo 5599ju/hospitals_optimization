@@ -11,9 +11,13 @@
 
 /*
  * Number of try_improving_generation iterations to use
- * Highly affects performance, but is really good
+ * Highly affects performance, doesn't allow for a lot of randomness,
+ * but is really good to quickly increase the fitness.
+ * ---
+ * The TOP 1 individual will receive on each generation X mutations, and each
+ * mutation will only be kept if it increases the fitness.
  */
-#define IMPROVING_ITERATIONS 200
+#define IMPROVING_ITERATIONS 0
 
 /* The percentage of top individuals to keep, where 1 is 100% and 0.1 is 10% */
 #define TOP_PERCENT 0.20
@@ -21,8 +25,9 @@
 /*
  * The percentage of bits that will mutate, where 1 is 100% and 0.1 is 10%
  * The current implementation can flip back already flipped bits, so 100% is not a guarantee.
+ * All non-top individuals receive mutations.
  */
-#define MUTATION_PERCENT 0.01
+#define MUTATION_PERCENT 0.0003
 
 /*
  * The percentage of bits that will mutate when a random individual is created,
@@ -30,6 +35,14 @@
  * The current implementation can flip back already flipped bits, so 100% is not a guarantee.
  */
 #define INDIVIDUAL_RANDOM_PERCENT 0.1
+
+/*
+ * Tournament size for parent selection.
+ * Higher values increase selection bias towards high fitness individuals.
+ * (On reproduction, TOURNAMENT_SIZE random individuals will be selected,
+ * and the one with the highest fitness will be selected.)
+ */
+#define TOURNAMENT_SIZE 3
 
 /*
  * Minimum numbers of inhabitants required in a city for an hospital
@@ -54,9 +67,23 @@
 #include <stdio.h>
 #endif
 
-int calculateInhabitantsDesert(const Individual *I, const City *cities, int num_cities)
+void initialize_generation(Generation *G, City *cities, int num_cities)
 {
-    int inhabitantsDesert = 0;
+    /* Make a random generation */
+    randomGeneration(G, cities, num_cities);
+
+    int i;
+    /* Calculate fitness for the first random generation */
+    for (i = 0; i < NB_POPULATION; i++) {
+        int inhabitantsDesert = calculate_desert_population(&G->individuals[i], cities, num_cities, NULL);
+        setFitness(&G->individuals[i], cities, num_cities, inhabitantsDesert);
+    }   
+}
+
+int calculate_desert_population(const Individual *I, const City *cities, int num_cities, int *desert_cities)
+{
+    int desert_population = 0;
+    int desert_cities_count = 0;
     int i, j;
     for (i = 0; i < num_cities; i++)
     {
@@ -77,13 +104,19 @@ int calculateInhabitantsDesert(const Individual *I, const City *cities, int num_
 
         if (!hasNearbyHospital)
         {
-            inhabitantsDesert += cities[i].population;
+            desert_population += cities[i].population;
+            desert_cities_count++;
         }
     }
-    return inhabitantsDesert;
+    
+    if (desert_cities != NULL) {
+        *desert_cities = desert_cities_count;
+    }
+
+    return desert_population;
 }
 
-long long int calculateFitness(const Individual *I, const City *cities, int num_cities, int inhabitantsDesert)
+long long int calculateFitness(const Individual *I, const City *cities, int num_cities, int desert_population, int *hospitals, int *chrus)
 {
     /* fitness = TOTAL_INHABITANTS - habitant_desert - 5000 * nb_hopital + 4000 * nb_chru */
     int nb_hopital = 0;
@@ -94,7 +127,7 @@ long long int calculateFitness(const Individual *I, const City *cities, int num_
         if (isHospital(I, i))
         {
             nb_hopital++;
-            if (cities[i].population > POPULATION_CHRU)
+            if (is_chru_by_population(cities[i].population))
             {
                 nb_chru++;
             }
@@ -105,12 +138,21 @@ long long int calculateFitness(const Individual *I, const City *cities, int num_
     printf("debug: hospitals=%d\n", nb_hopital);
     #endif
 
-    return TOTAL_INHABITANTS - inhabitantsDesert - 5000 * nb_hopital + 4000 * nb_chru;
+    if (hospitals != NULL)
+    {
+        *hospitals = nb_hopital;
+    }
+    if (chrus != NULL)
+    {
+        *chrus = nb_chru;
+    }
+
+    return TOTAL_INHABITANTS - desert_population - 5000 * nb_hopital + 4000 * nb_chru;
 }
 
-void setFitness(Individual *I, const City *cities, int num_cities, int inhabitantsDesert)
+void setFitness(Individual *I, const City *cities, int num_cities, int desert_population)
 {
-    I->fitness = calculateFitness(I, cities, num_cities, inhabitantsDesert);
+    I->fitness = calculateFitness(I, cities, num_cities, desert_population, NULL, NULL);
 }
 
 long long getAverageFitness(const Generation *G)
@@ -131,6 +173,11 @@ int isHospital(const Individual *I, int index)
 
     /* Check if the bit is 1 */
     return (I->hospitals[unitIndex] >> bitIndex) & 1;
+}
+
+int is_chru_by_population(int city_population)
+{
+    return city_population > POPULATION_CHRU;
 }
 
 void crossoverChild(const Individual *A, const Individual *B, Individual *result)
@@ -226,7 +273,6 @@ void twopointChild(const Individual *A, const Individual *B, Individual *result)
     memcpy(result->hospitals + fromPart1 + fromPart2,
            first->hospitals + unitCount - fromPart3,
            fromPart3);
-    /* TODO: Test this function */
 }
 
 void randomIndividual(Individual *I, const City *cities, int num_cities)
@@ -289,33 +335,49 @@ void mutate(Individual *I, const City *cities, int num_cities)
     }
 }
 
-void nextGeneration(Generation *G, const City *cities, int num_cities)
+int selectParentIndex(const Generation *G)
 {
-    /* Sort the individuals by fitness */
-    sortIndividuals(G);
+    int bestIdx = rand() % NB_POPULATION;
+    int i;
+    for (i = 1; i < TOURNAMENT_SIZE; i++)
+    {
+        int idx = rand() % NB_POPULATION;
+        if (G->individuals[idx].fitness > G->individuals[bestIdx].fitness)
+        {
+            bestIdx = idx;
+        }
+    }
+    return bestIdx;
+}
+
+void nextGeneration(Generation *G, const City *cities, int num_cities, TopIndividualStats *top_individual_stats)
+{
     int i;
 
-    #if DEBUG >= DEBUG_LVL_NORMAL
-    printf("Fitness Top 1: %lld\n", G->individuals[0].fitness);
-    printf("Fitness Top 50: %lld\n", G->individuals[49].fitness);
-    #endif
-
-    /* Keep the top x% of the individuals and reproduce them */
+    /* Keep the top x% of the individuals */
     int nonTopIndex = (int)(NB_POPULATION * TOP_PERCENT);
-    /* Example: (0,1), (1,2), (2,3), ..., (15,16), (16,0) */
-    for (i = 0; i < nonTopIndex; i++)
+
+    /*
+     * Deep copy of the current generation as the parent pool.
+     * Ensures parents are always selected from the actual previous generation.
+     */
+    Generation prevGen = *G;
+
+    /* Generate children for non-top individuals using parents from tournament */
+    for (i = nonTopIndex; i < NB_POPULATION - 2; i++)
     {
-        /* Reproduce the top individuals and replace x% of the population */
-        reproduce(&G->individuals[i],
-                  &G->individuals[(i + 1) % nonTopIndex], /* The last iteration will be [0] */
+        int parentA = selectParentIndex(&prevGen);
+        int parentB = selectParentIndex(&prevGen);
+        reproduce(&prevGen.individuals[parentA],
+                  &prevGen.individuals[parentB],
                   REPRODUCTION_ALGORITHM,
-                  &G->individuals[nonTopIndex + i],
+                  &G->individuals[i],
                   cities,
                   num_cities);
     }
 
-    /* Randomly fill the rest of the generation */
-    for (i = nonTopIndex * 2; i < NB_POPULATION; i++)
+    /* Create 2 completely random individuals to maintain diversity */
+    for (i = NB_POPULATION - 2; i < NB_POPULATION; i++)
     {
         randomIndividual(&G->individuals[i], cities, num_cities);
     }
@@ -331,11 +393,24 @@ void nextGeneration(Generation *G, const City *cities, int num_cities)
 
     /* Finally, calculate and update the fitness for all individuals */
     for (i = 0; i < NB_POPULATION; i++) {
-        int inhabitantsDesert = calculateInhabitantsDesert(&G->individuals[i], cities, num_cities);
-        setFitness(&G->individuals[i], cities, num_cities, inhabitantsDesert);
+        int desert_population = calculate_desert_population(&G->individuals[i], cities, num_cities, NULL);
+        setFitness(&G->individuals[i], cities, num_cities, desert_population);
     }
 
-    /* TODO: Test this function */
+    /* Sort the individuals by fitness */
+    sortIndividuals(G);
+
+    #if DEBUG >= DEBUG_LVL_NORMAL
+    printf("Fitness Top 1: %lld\n", G->individuals[0].fitness);
+    printf("Fitness Top 50: %lld\n", G->individuals[49].fitness);
+    #endif
+
+    /* Update top individual stats */
+    top_individual_stats->individual = &G->individuals[0];
+    top_individual_stats->desert_population = calculate_desert_population(
+        top_individual_stats->individual, cities, num_cities, &top_individual_stats->desert_cities);
+    calculateFitness(top_individual_stats->individual, cities, num_cities, top_individual_stats->desert_population,
+        &top_individual_stats->hospitals, &top_individual_stats->chrus);
 }
 
 void reproduce(const Individual *parentA, const Individual *parentB, ReproduceMethod method, Individual *result, const City *cities, int num_cities)
@@ -372,8 +447,8 @@ void try_improving_individual(Individual *I, const City *cities, int num_cities,
         /* Toggle the hospital bit */
         I->hospitals[unit_index] = reverse_bit(I->hospitals[unit_index], bit_index);
         /* Calculate the fitness */
-        int inhabitantsDesert = calculateInhabitantsDesert(I, cities, num_cities);
-        long long new_fitness = calculateFitness(I, cities, num_cities, inhabitantsDesert);
+        int inhabitantsDesert = calculate_desert_population(I, cities, num_cities, NULL);
+        long long new_fitness = calculateFitness(I, cities, num_cities, inhabitantsDesert, NULL, NULL);
         if (new_fitness <= fitness) /* If the change is not useful, revert it */
         {
             /* Revert the change */
