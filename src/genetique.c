@@ -9,7 +9,10 @@
 /* The reproduction algorithm to use (from enum ReproduceMethod) */
 #define REPRODUCTION_ALGORITHM TWOPOINT
 
-/* Number of try_improving_generation iterations to use */
+/*
+ * Number of try_improving_generation iterations to use
+ * Highly affects performance, but is really good
+ */
 #define IMPROVING_ITERATIONS 200
 
 /* The percentage of top individuals to keep, where 1 is 100% and 0.1 is 10% */
@@ -323,6 +326,9 @@ void nextGeneration(Generation *G, const City *cities, int num_cities)
         mutate(&G->individuals[i], cities, num_cities);
     }
 
+    /* Try improving the top 1 individual */
+    try_improving_individual(&G->individuals[0], cities, num_cities, IMPROVING_ITERATIONS);
+
     /* Finally, calculate and update the fitness for all individuals */
     for (i = 0; i < NB_POPULATION; i++) {
         int inhabitantsDesert = calculateInhabitantsDesert(&G->individuals[i], cities, num_cities);
@@ -354,3 +360,29 @@ void reproduce(const Individual *parentA, const Individual *parentB, ReproduceMe
     }
 }
 
+void try_improving_individual(Individual *I, const City *cities, int num_cities, int iterations)
+{
+    long long fitness = I->fitness;
+    int i;
+    for (i = 0; i < iterations; i++)
+    {
+        int city_index = rand() % num_cities;
+        int unit_index = city_index / BITS_IN_UNIT;
+        int bit_index = city_index % BITS_IN_UNIT;
+        /* Toggle the hospital bit */
+        I->hospitals[unit_index] = reverse_bit(I->hospitals[unit_index], bit_index);
+        /* Calculate the fitness */
+        int inhabitantsDesert = calculateInhabitantsDesert(I, cities, num_cities);
+        long long new_fitness = calculateFitness(I, cities, num_cities, inhabitantsDesert);
+        if (new_fitness <= fitness) /* If the change is not useful, revert it */
+        {
+            /* Revert the change */
+            I->hospitals[unit_index] = reverse_bit(I->hospitals[unit_index], bit_index);
+        }
+        else /* The change is useful, keep it */
+        {
+            fitness = new_fitness;
+        }
+    }
+    I->fitness = fitness;
+}

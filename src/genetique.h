@@ -122,4 +122,12 @@ void twopointChild(const Individual *A, const Individual *B, Individual *result)
  */
 int reverse_bit(int value, int index);
 
+ 	
+/**
+ * Try to improve an Individual by trying to flip a random hospital bit
+ * and keeping the change if it improves fitness.
+ * Does this the amount of times specified.
+ */
+void try_improving_individual(Individual *I, const City *cities, int num_cities, int iterations);
+
 #endif
