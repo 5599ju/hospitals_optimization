@@ -56,12 +56,12 @@ void initialize_generation(Generation *G, City *cities, int num_cities);
  * If hospitals is not NULL, affects it the count of hospitals.
  * If chrus is not NULL, affects it the count of CHRUs.
  */
-long long calculateFitness(const Individual *I, const City *cities, int num_cities, int desert_population, int *hospitals, int *chrus);
+long long calculate_fitness(const Individual *I, const City *cities, int num_cities, int desert_population, int *hospitals, int *chrus);
 
 /**
  * Calculate the given Indiviual's fitness and set it in their fitness value.
  */
-void setFitness(Individual *I, const City *cities, int num_cities, int inhabitantsDesert);
+void update_fitness(Individual *I, const City *cities, int num_cities, int desert_population);
 
 /**
  * Calculate the number of inhabitants in a medical desert for the given individual.
@@ -75,13 +75,13 @@ int calculate_desert_population(const Individual *I, const City *cities, int num
 /**
  * Calculate the average fitness of a generation and return it.
  */
-long long getAverageFitness(const Generation *G);
+long long get_average_fitness(const Generation *G);
 
 /**
  * Checks if a hospital or CHRU is in the city identified with the given index.
  * Return 0 if there isn't and 1 if there is.
  */
-int isHospital(const Individual *I, int index);
+int is_hospital(const Individual *I, int index);
 
 /**
  * Says if the passed city population makes it so that the city would host
@@ -93,7 +93,7 @@ int is_chru_by_population(int city_population);
 /**
  * Creates a new random individual.
  */
-void randomIndividual(Individual *I, const City *cities, int num_cities);
+void random_individual(Individual *I, const City *cities, int num_cities);
 
 /**
  * Creates a new individual based on the parents
@@ -103,12 +103,12 @@ void reproduce(const Individual *parentA, const Individual *parentB, ReproduceMe
 /**
  * Creates a generation with random individuals. Used for generation 0.
  */
-void randomGeneration(Generation *G, const City *cities, int num_cities);
+void random_generation(Generation *G, const City *cities, int num_cities);
 
 /**
  * Sort the individuals of a generation by their fitness, in descending order.
  */
-void sortIndividuals(Generation *G);
+void sort_individuals(Generation *G);
 
 /**
  * Mutates an individual by randomly flipping bits in their hospitals array.
@@ -119,14 +119,14 @@ void mutate(Individual *I, const City *cities, int num_cities);
  * Create the next generation based on the individuals of the generation given.
  * Updates top_individual_stats.
  */
-void nextGeneration(Generation *G, const City *cities, int num_cities, TopIndividualStats *top_individual_stats);
+void next_generation(Generation *G, const City *cities, int num_cities, TopIndividualStats *top_individual_stats);
 
 /**
  * Calculates a random child between two Individuals, using the
  * crossover method: each hospital of the child has a 50% chance
  * to copy the value of A or B.
  */
-void crossoverChild(const Individual *A, const Individual *B, Individual *result);
+void crossover_child(const Individual *A, const Individual *B, Individual *result);
 
 /**
  * Calculates a random child between two Individuals, using the
@@ -134,7 +134,7 @@ void crossoverChild(const Individual *A, const Individual *B, Individual *result
  * The child will have the first x hospitals from A, then the last hospitals from B
  * (or the other way around).
  */
-void onepointChild(const Individual *A, const Individual *B, Individual *result);
+void onepoint_child(const Individual *A, const Individual *B, Individual *result);
 
 /**
  * Calculates a random child between two Individuals, using the
@@ -143,7 +143,7 @@ void onepointChild(const Individual *A, const Individual *B, Individual *result)
  * then the Y following hospitals from B, then the last hospitals from A
  * (or the other way around).
  */
-void twopointChild(const Individual *A, const Individual *B, Individual *result);
+void twopoint_child(const Individual *A, const Individual *B, Individual *result);
 
 /**
  * Reverses the bit at index 'index' for value.
@@ -163,6 +163,6 @@ void try_improving_individual(Individual *I, const City *cities, int num_cities,
  * Select a parent index using tournament selection.
  * Picks TOURNAMENT_SIZE individuals at random and returns the index of the best one.
  */
-int selectParentIndex(const Generation *G);
+int select_parent_index(const Generation *G);
 
 #endif

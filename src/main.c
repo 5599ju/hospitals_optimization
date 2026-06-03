@@ -23,7 +23,7 @@ void update_interface(City *cities, int num_cities, TopIndividualStats *top_indi
     int i;
     /* Build the cities_with_hospital array (boolean) */
     for (i = 0; i < TOTAL_CITIES; i++) {
-        if (isHospital(top_individual_stats->individual, i))
+        if (is_hospital(top_individual_stats->individual, i))
         {
             if (is_chru_by_population(cities[i].population))
             {
@@ -69,7 +69,7 @@ int main(int argc, char const *argv[])
     int i;
     for (i = 0; i < GENERATION_COUNT; i++)
     {
-        nextGeneration(&generation, cities, num_cities, &top_individual_stats);
+        next_generation(&generation, cities, num_cities, &top_individual_stats);
         double gen_per_second = (double) (i+1) / (get_time_seconds() - initial_time);
         long long generation_max_fitness = generation.individuals[0].fitness;
         if (generation_max_fitness > all_time_high_fitness)
@@ -77,7 +77,7 @@ int main(int argc, char const *argv[])
             all_time_high_fitness = generation_max_fitness;
         }
         
-        long long avg_fitness = getAverageFitness(&generation);
+        long long avg_fitness = get_average_fitness(&generation);
         printf("Generation %d - Fitness: max=%lld avg=%lld AllTime=%lld - generations per second: %.3f\n",
             i + 1, generation_max_fitness, avg_fitness, all_time_high_fitness, gen_per_second);
         
@@ -86,7 +86,7 @@ int main(int argc, char const *argv[])
     }
 
     wait_mouse(); /* Prevent the window from closing instantly */
-    
+
     close_window();
     return 0;
 }
