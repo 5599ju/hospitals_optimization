@@ -188,8 +188,9 @@ void twopointChild(const Individual *A, const Individual *B, Individual *result)
     int fromPart2 = rand() % unitCount;
     int fromPart3 = rand() % unitCount;
     int total = fromPart1 + fromPart2 + fromPart3;
-    fromPart1 = (fromPart1 / total) * unitCount;
-    fromPart2 = (fromPart2 / total) * unitCount;
+    if (total == 0) total = 1; /* Guard against division by zero */
+    fromPart1 = ((long long)fromPart1 * unitCount) / total;
+    fromPart2 = ((long long)fromPart2 * unitCount) / total;
     fromPart3 = unitCount - (fromPart1 + fromPart2);
     /* fromPart* variables now contain the exact amount of unit in each part */
 
