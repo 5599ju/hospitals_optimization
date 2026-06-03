@@ -17,6 +17,34 @@ double get_time_seconds() {
     return (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
 }
 
+void update_interface(City *cities, int num_cities, TopIndividualStats *top_individual_stats, long long avg_fitness)
+{
+    CityHospitalState cities_with_hospital[TOTAL_CITIES];
+    int i;
+    /* Build the cities_with_hospital array (boolean) */
+    for (i = 0; i < TOTAL_CITIES; i++) {
+        if (isHospital(top_individual_stats->individual, i))
+        {
+            if (is_chru_by_population(cities[i].population))
+            {
+                cities_with_hospital[i] = CHRU;
+            }
+            else
+            {
+                cities_with_hospital[i] = HOSPITAL;
+            }
+        }
+        else {
+            cities_with_hospital[i] = NOTHING;
+        }
+    }
+
+    render(cities, num_cities, top_individual_stats->hospitals, top_individual_stats->chrus,
+        top_individual_stats->desert_population, top_individual_stats->desert_cities,
+        top_individual_stats->individual->fitness, NB_POPULATION, avg_fitness,
+        cities_with_hospital);
+}
+
 int main(int argc, char const *argv[])
 {
     City cities[TOTAL_CITIES];
@@ -52,8 +80,13 @@ int main(int argc, char const *argv[])
         long long avg_fitness = getAverageFitness(&generation);
         printf("Generation %d - Fitness: max=%lld avg=%lld AllTime=%lld - generations per second: %.3f\n",
             i + 1, generation_max_fitness, avg_fitness, all_time_high_fitness, gen_per_second);
+        
+        /* Update interface*/
+        update_interface(cities, num_cities, &top_individual_stats, avg_fitness);
     }
-    render(cities, num_cities, 3002, 6, 10979192, 5232, 39176163, 50, 0);
+
+    wait_mouse(); /* Prevent the window from closing instantly */
+    
     close_window();
     return 0;
 }
