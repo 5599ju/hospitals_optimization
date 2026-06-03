@@ -262,11 +262,13 @@ void randomGeneration(Generation *G, const City *cities, int num_cities)
 
 int compareIndividuals(const void *a, const void *b)
 {
-    Individual *individualA = (Individual *)a;
-    Individual *individualB = (Individual *)b;
+    const Individual *individualA = (const Individual *)a;
+    const Individual *individualB = (const Individual *)b;
 
     /* Sort in descending order of fitness */
-    return individualB->fitness - individualA->fitness;
+    if (individualB->fitness > individualA->fitness) return 1;
+    if (individualB->fitness < individualA->fitness) return -1;
+    return 0;
 }
 
 void sortIndividuals(Generation *G)
