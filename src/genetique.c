@@ -9,6 +9,25 @@
 /* The reproduction algorithm to use (from enum ReproduceMethod) */
 #define REPRODUCTION_ALGORITHM TWOPOINT
 
+/* Number of try_improving_generation iterations to use */
+#define IMPROVING_ITERATIONS 200
+
+/* The percentage of top individuals to keep, where 1 is 100% and 0.1 is 10% */
+#define TOP_PERCENT 0.20
+
+/*
+ * The percentage of bits that will mutate, where 1 is 100% and 0.1 is 10%
+ * The current implementation can flip back already flipped bits, so 100% is not a guarantee.
+ */
+#define MUTATION_PERCENT 0.01
+
+/*
+ * The percentage of bits that will mutate when a random individual is created,
+ * where 1 is 100% and 0.1 is 10%
+ * The current implementation can flip back already flipped bits, so 100% is not a guarantee.
+ */
+#define INDIVIDUAL_RANDOM_PERCENT 0.1
+
 /*
  * Minimum numbers of inhabitants required in a city for an hospital
  * to be considered a CHRU
@@ -209,42 +228,19 @@ void twopointChild(const Individual *A, const Individual *B, Individual *result)
 
 void randomIndividual(Individual *I, const City *cities, int num_cities)
 {
-    /*
-     * TODO: Check this function for potential performance problems, due to
-     * nested for loop (HOSPITALS_ARRAY_SIZE * BITS_IN_UNIT).
-     * Maybe something like the mutate() function could be better (a simple
-     * HOSPITALS_ARRAY_SIZE loop. Downside: can only reverse 1 bit per UNIT).
-     */
-    int i, j;
-    /* uint8_t random; */
-    for (i = 0; i < HOSPITALS_ARRAY_SIZE; i++)
-    {
-        I->hospitals[i] = 0;
-        for (j = 0 ; j < BITS_IN_UNIT; j++) {
-            double percentage = (rand() % 10000) / 10000.0;
-            if (percentage < 0.1) {
-                /* Reverse the bit at index j */
-                I->hospitals[i] = reverse_bit(I->hospitals[i], j);
-            }
-        }
-        /* random = (uint8_t)rand();  */   /* Get a random value (rand() output is truncated) */
-        /* I->hospitals[i] = random; */ /* Assign the value to the new Individual. */
-    }
-    /* TODO: Test this function */
-}
-
-void randomIndividual2(Individual *I, const City *cities, int num_cities)
-{
     int i;
-    uint8_t random;
-    for (i = 0; i < HOSPITALS_ARRAY_SIZE; i++)
+    /* Remove all hospitals */
+    memset(I->hospitals, 0, HOSPITALS_ARRAY_SIZE * BITS_IN_UNIT);
+    int iterations = HOSPITALS_ARRAY_SIZE * BITS_IN_UNIT * INDIVIDUAL_RANDOM_PERCENT;
+    for (i = 0; i < iterations; i++)
     {
-        random = (uint8_t)rand();    /* Get a random value (rand() output is truncated) */
-        I->hospitals[i] = random; /* Assign the value to the new Individual. */
+        int city_index = rand() % num_cities;
+        int unit_index = city_index / BITS_IN_UNIT;
+        int bit_index = city_index % BITS_IN_UNIT;
+        /* Toggle the hospital bit */
+        I->hospitals[unit_index] = reverse_bit(I->hospitals[unit_index], bit_index);
     }
-    /* TODO: Test this function */
 }
-
 
 int reverse_bit(int value, int index) {
     return value ^ (1 << index);
@@ -279,19 +275,14 @@ void sortIndividuals(Generation *G)
 void mutate(Individual *I, const City *cities, int num_cities)
 {
     int i;
-    /* uint8_t random; */
-    for (i = 0; i < HOSPITALS_ARRAY_SIZE; i++)
+    int iterations = HOSPITALS_ARRAY_SIZE * MUTATION_PERCENT;
+    for (i = 0; i < iterations; i++)
     {
-        /* random = (uint8_t)rand(); */ /* Get a random value*/
-
-        /* With a MUTATION_PERCENT chance, flip the bits of the unit */
-        if ((rand() % 10000) / 10000.0 < MUTATION_PERCENT)
-        {
-            int randomBitIndex = rand() % BITS_IN_UNIT;
-            I->hospitals[i] = reverse_bit(I->hospitals[i], randomBitIndex);
-            /* ^= is a XOR */
-            /* I->hospitals[i] ^= random; */ /* Flip the bits where "random" has bits to 1 */
-        }
+        int city_index = rand() % num_cities;
+        int unit_index = city_index / BITS_IN_UNIT;
+        int bit_index = city_index % BITS_IN_UNIT;
+        /* Toggle the hospital bit */
+        I->hospitals[unit_index] = reverse_bit(I->hospitals[unit_index], bit_index);
     }
 }
 
@@ -307,12 +298,13 @@ void nextGeneration(Generation *G, const City *cities, int num_cities)
     #endif
 
     /* Keep the top x% of the individuals and reproduce them */
-    int nonTopIndex = (int) NB_POPULATION * TOP_PERCENT;
-    for (i = 0; i < nonTopIndex - 1; i++)
+    int nonTopIndex = (int)(NB_POPULATION * TOP_PERCENT);
+    /* Example: (0,1), (1,2), (2,3), ..., (15,16), (16,0) */
+    for (i = 0; i < nonTopIndex; i++)
     {
         /* Reproduce the top individuals and replace x% of the population */
         reproduce(&G->individuals[i],
-                  &G->individuals[i + 1],
+                  &G->individuals[(i + 1) % nonTopIndex], /* The last iteration will be [0] */
                   REPRODUCTION_ALGORITHM,
                   &G->individuals[nonTopIndex + i],
                   cities,
@@ -344,20 +336,21 @@ void reproduce(const Individual *parentA, const Individual *parentB, ReproduceMe
 {
     switch (method)
     {
-    case CROSSOVER:
-    {
-        crossoverChild(parentA, parentB, result);
-        break;
-    }
-    case ONEPOINT:
-    {
-        onepointChild(parentA, parentB, result);
-        break;
-    }
-    case TWOPOINT:
-    {
-        twopointChild(parentA, parentB, result);
-        break;
-    }
+        case CROSSOVER:
+        {
+            crossoverChild(parentA, parentB, result);
+            break;
+        }
+        case ONEPOINT:
+        {
+            onepointChild(parentA, parentB, result);
+            break;
+        }
+        case TWOPOINT:
+        {
+            twopointChild(parentA, parentB, result);
+            break;
+        }
     }
 }
+

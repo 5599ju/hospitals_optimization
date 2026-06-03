@@ -3,9 +3,11 @@
 
 #include <stdint.h>
 #include "parsing.h"
+
+/* --- CONFIGURATION --- */
 #define NB_POPULATION 50
-#define TOP_PERCENT 0.25
-#define MUTATION_PERCENT 0.01
+
+/* --- CODE --- */
 
 #define NB_VILLE 34437
 /* CHAR_BIT should be 8, sizeof(char) should be 1 */

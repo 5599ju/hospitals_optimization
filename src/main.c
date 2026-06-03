@@ -7,6 +7,16 @@
 #include "interface.h"
 #include "parsing.h"
 
+/* The number of generation iterations to run. */
+#define GENERATION_COUNT 1000
+
+double get_time_seconds() {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    
+    return (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
+}
+
 int main(int argc, char const *argv[])
 {
     City cities[TOTAL_CITIES];
@@ -27,11 +37,15 @@ int main(int argc, char const *argv[])
         setFitness(&generation.individuals[i], cities, num_cities, inhabitantsDesert);
     }
 
-    /* Generate up to 10000 generations */
-    for (i = 0; i < 10000; i++)
+    /* Generate up to GENERATION_COUNT generations */
+    double initial_time = get_time_seconds();
+    for (i = 0; i < GENERATION_COUNT; i++)
     {
         nextGeneration(&generation, cities, num_cities);
-        printf("Generation %d - average fitness: %lld\n", i + 1, getAverageFitness(&generation));
+        double gen_per_second = (double) (i+1) / (get_time_seconds() - initial_time);
+
+        printf("Generation %d - average fitness: %lld - generations per second: %.3f\n",
+            i + 1, getAverageFitness(&generation), gen_per_second);
     }
 
     /* Create the interface */
