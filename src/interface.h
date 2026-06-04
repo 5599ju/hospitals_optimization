@@ -24,6 +24,15 @@
 #define NB_INHABITANTS 65141355
 #define NB_CITIES 34437
 
+/**
+ * Stores the state of hospital for a city
+ * (whether the city has an hospital, CHRU, or nothing).
+ */
+typedef enum {
+    NOTHING,
+    HOSPITAL,
+    CHRU
+} CityHospitalState;
 
 /**
  * Convert lon and lat into (x, y) coordinates in pixels
@@ -70,15 +79,21 @@ void description(int nb_hospitals,
 /**
  * Main function that renders the entire interface
  */
-void render(City *cities, 
-    int num_cities, 
-    int nb_hop, 
-    int nb_chru, 
-    int desert_pop, 
-    int desert_city, 
+void render(City *cities,
+    int num_cities,
+    int nb_hop,
+    int nb_chru,
+    int desert_pop,
+    int desert_city,
     int fitness,
-    int population, 
-    long mean_fitness);
+    int population,
+    long mean_fitness,
+    CityHospitalState *cities_with_hospital);
+
+/**
+ * Pauses the program and window until the window is clicked
+ */
+void wait_mouse();
 
 /**
  * Free resources and close window
