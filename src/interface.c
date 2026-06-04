@@ -47,6 +47,30 @@ void draw_all_cities(City *cities, int num_cities)
     }
 }
 
+void draw_all_hospitals(CityHospitalState *cities_with_hospital, City *cities, int num_cities)
+{
+    int i;
+    for(i = 0; i < num_cities; i++)
+    {
+        /* Skip non-hospitals */
+        if (cities_with_hospital[i] == NOTHING)
+        {
+            continue;
+        }
+
+        int x = convert_x(cities[i].coordinates.lon);
+        int y = convert_y(cities[i].coordinates.lat);
+        if (cities_with_hospital[i] == HOSPITAL)
+        {
+            draw_hospital(x, y);
+        }
+        else
+        {
+            draw_chru(x, y);
+        }
+    }
+}
+
 void draw_hospital(int x, int y)
 {
     MLV_draw_filled_circle(x, y, RADIUS_HOSPITAL, MLV_rgba(255, 0, 0, 100));
@@ -108,21 +132,26 @@ void description(int nb_hospitals,
 
 
 void render(City *cities, 
-    int num_cities, 
+    int num_cities,
     int nb_hop, 
     int nb_chru, 
     int desert_pop, 
     int desert_city, 
     int fitness,
     int population, 
-    long mean_fitness)
+    long mean_fitness,
+    CityHospitalState *cities_with_hospital)
 {
-    int x, y;
     clear_window();
     draw_all_cities(cities, num_cities);
+    draw_all_hospitals(cities_with_hospital, cities, num_cities);
     description(nb_hop, nb_chru, desert_pop, desert_city, fitness, population, mean_fitness);
     MLV_actualise_window();
-    MLV_wait_mouse(&x, &y);
+}
+
+void wait_mouse()
+{
+    MLV_wait_mouse(NULL, NULL);
 }
 
 
