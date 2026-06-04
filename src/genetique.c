@@ -80,9 +80,9 @@ void initialize_generation(Generation *G, City *cities, int num_cities)
 
     int i;
     /* Calculate fitness for the first random generation */
-    #pragma omp parallel
+    #pragma omp parallel /* Multi-threaded section */
     {
-        #pragma omp for
+        #pragma omp for /* Multi-thread this for loop */
         for (i = 0; i < NB_POPULATION; i++) {
             int inhabitantsDesert = calculate_desert_population(&G->individuals[i], cities, num_cities, NULL);
             update_fitness(&G->individuals[i], cities, num_cities, inhabitantsDesert);
