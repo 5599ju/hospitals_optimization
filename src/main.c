@@ -74,21 +74,16 @@ int main(int argc, char const *argv[])
     
     /* Generate up to GENERATION_COUNT generations */
     double initial_time = get_time_seconds();
-    long long all_time_high_fitness = 0;
     int i;
     for (i = 0; i < GENERATION_COUNT; i++)
     {
         next_generation(&generation, cities, num_cities, &top_individual_stats);
         double gen_per_second = (double) (i+1) / (get_time_seconds() - initial_time);
         long long generation_max_fitness = generation.individuals[0].fitness;
-        if (generation_max_fitness > all_time_high_fitness)
-        {
-            all_time_high_fitness = generation_max_fitness;
-        }
         
         long long avg_fitness = get_average_fitness(&generation);
-        printf("Generation %d - Fitness: max=%lld avg=%lld AllTime=%lld - generations per second: %.3f\n",
-            i + 1, generation_max_fitness, avg_fitness, all_time_high_fitness, gen_per_second);
+        printf("Generation %d - Fitness: max=%lld avg=%lld - generations per second: %.3f\n",
+            i + 1, generation_max_fitness, avg_fitness, gen_per_second);
         
         #if ENABLE_INTERFACE
         /* Update interface*/
