@@ -4,8 +4,13 @@
 #include <time.h>
 #include "genetique.h"
 #include "parsing.h"
+
+/* Set to 0 to disable the graphical interface (greatly improves performance) */
+#define ENABLE_INTERFACE 0
+
+#if ENABLE_INTERFACE
 #include "interface.h"
-#include "parsing.h"
+#endif
 
 /* The number of generation iterations to run. */
 #define GENERATION_COUNT 10000
@@ -17,6 +22,7 @@ double get_time_seconds() {
     return (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
 }
 
+#if ENABLE_INTERFACE
 void update_interface(City *cities, int num_cities, TopIndividualStats *top_individual_stats, long long avg_fitness)
 {
     CityHospitalState cities_with_hospital[TOTAL_CITIES];
@@ -44,6 +50,7 @@ void update_interface(City *cities, int num_cities, TopIndividualStats *top_indi
         top_individual_stats->individual->fitness, NB_POPULATION, avg_fitness,
         cities_with_hospital);
 }
+#endif
 
 int main(int argc, char const *argv[])
 {
@@ -60,8 +67,10 @@ int main(int argc, char const *argv[])
     TopIndividualStats top_individual_stats;
     initialize_generation(&generation, cities, num_cities);
 
+    #if ENABLE_INTERFACE
     /* Create the interface */
     create_window();
+    #endif
     
     /* Generate up to GENERATION_COUNT generations */
     double initial_time = get_time_seconds();
@@ -81,12 +90,17 @@ int main(int argc, char const *argv[])
         printf("Generation %d - Fitness: max=%lld avg=%lld AllTime=%lld - generations per second: %.3f\n",
             i + 1, generation_max_fitness, avg_fitness, all_time_high_fitness, gen_per_second);
         
+        #if ENABLE_INTERFACE
         /* Update interface*/
         update_interface(cities, num_cities, &top_individual_stats, avg_fitness);
+        #endif
     }
 
+    #if ENABLE_INTERFACE
     wait_mouse(); /* Prevent the window from closing instantly */
 
     close_window();
+    #endif
+
     return 0;
 }
