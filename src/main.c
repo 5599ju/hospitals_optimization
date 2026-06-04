@@ -5,8 +5,8 @@
 #include "genetique.h"
 #include "parsing.h"
 
-/* Set to 0 to disable the graphical interface (greatly improves performance) */
-#define ENABLE_INTERFACE 0
+/* Set to 0 to disable the graphical interface (+70% performance) */
+#define ENABLE_INTERFACE 1
 
 #if ENABLE_INTERFACE
 #include "interface.h"
