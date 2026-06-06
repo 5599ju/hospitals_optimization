@@ -1,6 +1,6 @@
 CC=gcc
-CFLAGS=-Wall -ansi -Ofast `pkg-config --cflags MLV`
-LDFLAGS=`pkg-config --libs-only-other --libs-only-L MLV`
+CFLAGS=-Wall -ansi -Ofast -fopenmp `pkg-config --cflags MLV`
+LDFLAGS=-fopenmp `pkg-config --libs-only-other --libs-only-L MLV`
 LDLIBS=`pkg-config --libs-only-l MLV`
 
 SRCDIR=./src

@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <omp.h>
 #include "genetique.h"
 #include "parsing.h"
 
@@ -27,7 +28,7 @@
  * The current implementation can flip back already flipped bits, so 100% is not a guarantee.
  * All non-top individuals receive mutations.
  */
-#define MUTATION_PERCENT 0.0003
+#define MUTATION_PERCENT 0.000037
 
 /*
  * The percentage of bits that will mutate when a random individual is created,
@@ -43,6 +44,11 @@
  * and the one with the highest fitness will be selected.)
  */
 #define TOURNAMENT_SIZE 3
+
+/*
+ * Number of worst performing indivuals to replace by random individuals
+ */
+#define RANDOM_INDIVIDUALS_PER_GENERATION 8
 
 /*
  * Minimum numbers of inhabitants required in a city for an hospital
@@ -74,10 +80,14 @@ void initialize_generation(Generation *G, City *cities, int num_cities)
 
     int i;
     /* Calculate fitness for the first random generation */
-    for (i = 0; i < NB_POPULATION; i++) {
-        int inhabitantsDesert = calculate_desert_population(&G->individuals[i], cities, num_cities, NULL);
-        update_fitness(&G->individuals[i], cities, num_cities, inhabitantsDesert);
-    }   
+    #pragma omp parallel /* Multi-threaded section */
+    {
+        #pragma omp for /* Multi-thread this for loop */
+        for (i = 0; i < NB_POPULATION; i++) {
+            int inhabitantsDesert = calculate_desert_population(&G->individuals[i], cities, num_cities, NULL);
+            update_fitness(&G->individuals[i], cities, num_cities, inhabitantsDesert);
+        }
+    }
 }
 
 int calculate_desert_population(const Individual *I, const City *cities, int num_cities, int *desert_cities)
@@ -324,7 +334,7 @@ void sort_individuals(Generation *G)
 void mutate(Individual *I, const City *cities, int num_cities)
 {
     int i;
-    int iterations = HOSPITALS_ARRAY_SIZE * MUTATION_PERCENT;
+    int iterations = NB_VILLE * MUTATION_PERCENT;
     for (i = 0; i < iterations; i++)
     {
         int city_index = rand() % num_cities;
@@ -364,7 +374,7 @@ void next_generation(Generation *G, const City *cities, int num_cities, TopIndiv
     Generation prevGen = *G;
 
     /* Generate children for non-top individuals using parents from tournament */
-    for (i = nonTopIndex; i < NB_POPULATION - 2; i++)
+    for (i = nonTopIndex; i < NB_POPULATION - RANDOM_INDIVIDUALS_PER_GENERATION; i++)
     {
         int parentA = select_parent_index(&prevGen);
         int parentB = select_parent_index(&prevGen);
@@ -376,8 +386,8 @@ void next_generation(Generation *G, const City *cities, int num_cities, TopIndiv
                   num_cities);
     }
 
-    /* Create 2 completely random individuals to maintain diversity */
-    for (i = NB_POPULATION - 2; i < NB_POPULATION; i++)
+    /* Create RANDOM_INDIVIDUALS_PER_GENERATION completely random individuals to maintain diversity */
+    for (i = NB_POPULATION - RANDOM_INDIVIDUALS_PER_GENERATION; i < NB_POPULATION; i++)
     {
         random_individual(&G->individuals[i], cities, num_cities);
     }
@@ -392,9 +402,13 @@ void next_generation(Generation *G, const City *cities, int num_cities, TopIndiv
     try_improving_individual(&G->individuals[0], cities, num_cities, IMPROVING_ITERATIONS);
 
     /* Finally, calculate and update the fitness for all individuals */
-    for (i = 0; i < NB_POPULATION; i++) {
-        int desert_population = calculate_desert_population(&G->individuals[i], cities, num_cities, NULL);
-        update_fitness(&G->individuals[i], cities, num_cities, desert_population);
+    #pragma omp parallel /* Multi-threaded section */
+    {
+        #pragma omp for /* Multi-thread this for loop */
+        for (i = 0; i < NB_POPULATION; i++) {
+            int desert_population = calculate_desert_population(&G->individuals[i], cities, num_cities, NULL);
+            update_fitness(&G->individuals[i], cities, num_cities, desert_population);
+        }
     }
 
     /* Sort the individuals by fitness */
