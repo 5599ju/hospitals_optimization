@@ -292,7 +292,7 @@ void random_individual(Individual *I, const City *cities, int num_cities)
 {
     int i;
     /* Remove all hospitals */
-    memset(I->hospitals, 0, HOSPITALS_ARRAY_SIZE * BITS_IN_UNIT);
+    memset(I->hospitals, 0, HOSPITALS_ARRAY_SIZE);
     int iterations = HOSPITALS_ARRAY_SIZE * BITS_IN_UNIT * INDIVIDUAL_RANDOM_PERCENT;
     for (i = 0; i < iterations; i++)
     {
