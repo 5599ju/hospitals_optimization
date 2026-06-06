@@ -88,6 +88,9 @@ void initialize_generation(Generation *G, City *cities, int num_cities)
             update_fitness(&G->individuals[i], cities, num_cities, inhabitantsDesert);
         }
     }
+
+    /* Sort the individuals by fitness */
+    sort_individuals(G);
 }
 
 int calculate_desert_population(const Individual *I, const City *cities, int num_cities, int *desert_cities)
