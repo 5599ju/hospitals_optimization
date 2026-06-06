@@ -86,8 +86,9 @@ void draw_chru(int x, int y)
 void description(int nb_hospitals, 
     int nb_chru, 
     int desert_pop, 
-    int desert_city, 
-    int fitness, 
+    int desert_city,
+    int generation,
+    int fitness,
     int population, 
     long mean_fitness)
     {
@@ -118,14 +119,17 @@ void description(int nb_hospitals,
     snprintf(buffer, sizeof(buffer), "%.2f %%  De communes éloignées", desert_city_percent);
     MLV_draw_text_with_font(x, y + OFFSET_Y * 7, buffer, font, MLV_COLOR_BLACK);
 
-    snprintf(buffer, sizeof(buffer), "FITNESS %d", fitness);
+    snprintf(buffer, sizeof(buffer), "%d Génération", generation);
     MLV_draw_text_with_font(x, y + OFFSET_Y * 9, buffer, font, MLV_COLOR_BLACK);
 
-    snprintf(buffer, sizeof(buffer), "Taille population:  %d", population);
+    snprintf(buffer, sizeof(buffer), "FITNESS %d", fitness);
     MLV_draw_text_with_font(x, y + OFFSET_Y * 10, buffer, font, MLV_COLOR_BLACK);
 
-    snprintf(buffer, sizeof(buffer), "Fitness moyenne:  %ld", mean_fitness);
+    snprintf(buffer, sizeof(buffer), "Taille population:  %d", population);
     MLV_draw_text_with_font(x, y + OFFSET_Y * 11, buffer, font, MLV_COLOR_BLACK);
+
+    snprintf(buffer, sizeof(buffer), "Fitness moyenne:  %ld", mean_fitness);
+    MLV_draw_text_with_font(x, y + OFFSET_Y * 12, buffer, font, MLV_COLOR_BLACK);
 
     MLV_actualise_window();
 }
@@ -137,6 +141,7 @@ void render(City *cities,
     int nb_chru, 
     int desert_pop, 
     int desert_city, 
+    int generation,
     int fitness,
     int population, 
     long mean_fitness,
@@ -145,7 +150,7 @@ void render(City *cities,
     clear_window();
     draw_all_cities(cities, num_cities);
     draw_all_hospitals(cities_with_hospital, cities, num_cities);
-    description(nb_hop, nb_chru, desert_pop, desert_city, fitness, population, mean_fitness);
+    description(nb_hop, nb_chru, desert_pop, desert_city, generation, fitness, population, mean_fitness);
     MLV_actualise_window();
 }
 

@@ -23,7 +23,11 @@ double get_time_seconds() {
 }
 
 #if ENABLE_INTERFACE
-void update_interface(City *cities, int num_cities, TopIndividualStats *top_individual_stats, long long avg_fitness)
+void update_interface(City *cities, 
+    int num_cities, 
+    TopIndividualStats *top_individual_stats, 
+    long long avg_fitness, 
+    int generation)
 {
     CityHospitalState cities_with_hospital[TOTAL_CITIES];
     int i;
@@ -45,9 +49,15 @@ void update_interface(City *cities, int num_cities, TopIndividualStats *top_indi
         }
     }
 
-    render(cities, num_cities, top_individual_stats->hospitals, top_individual_stats->chrus,
-        top_individual_stats->desert_population, top_individual_stats->desert_cities,
-        top_individual_stats->individual->fitness, NB_POPULATION, avg_fitness,
+    render(cities, num_cities, 
+        top_individual_stats->hospitals, 
+        top_individual_stats->chrus,
+        top_individual_stats->desert_population, 
+        top_individual_stats->desert_cities,
+        generation,
+        top_individual_stats->individual->fitness, 
+        NB_POPULATION, 
+        avg_fitness,
         cities_with_hospital);
 }
 #endif
@@ -87,7 +97,7 @@ int main(int argc, char const *argv[])
         
         #if ENABLE_INTERFACE
         /* Update interface*/
-        update_interface(cities, num_cities, &top_individual_stats, avg_fitness);
+        update_interface(cities, num_cities, &top_individual_stats, avg_fitness, i + 1);
         #endif
     }
 
