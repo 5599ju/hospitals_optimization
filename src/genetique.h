@@ -5,7 +5,7 @@
 #include "parsing.h"
 
 /* --- CONFIGURATION --- */
-#define NB_POPULATION 50
+#define NB_POPULATION 200
 
 /* --- CODE --- */
 
