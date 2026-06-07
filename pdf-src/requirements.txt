@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+python-dotenv
+>>>>>>> 38f0c57 (interface_clean: display generation evolution in the render, generate pdf sample (#19))
 pathlib
 reportlab
 pandas
