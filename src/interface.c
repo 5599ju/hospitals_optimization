@@ -119,10 +119,10 @@ void description(int nb_hospitals,
     snprintf(buffer, sizeof(buffer), "%.2f %%  De communes éloignées", desert_city_percent);
     MLV_draw_text_with_font(x, y + OFFSET_Y * 7, buffer, font, MLV_COLOR_BLACK);
 
-    snprintf(buffer, sizeof(buffer), "%d Génération", generation);
+    snprintf(buffer, sizeof(buffer), "Génération: %d", generation);
     MLV_draw_text_with_font(x, y + OFFSET_Y * 9, buffer, font, MLV_COLOR_BLACK);
 
-    snprintf(buffer, sizeof(buffer), "FITNESS %d", fitness);
+    snprintf(buffer, sizeof(buffer), "FITNESS: %d", fitness);
     MLV_draw_text_with_font(x, y + OFFSET_Y * 10, buffer, font, MLV_COLOR_BLACK);
 
     snprintf(buffer, sizeof(buffer), "Taille population:  %d", population);
