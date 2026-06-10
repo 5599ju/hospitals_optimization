@@ -13,7 +13,7 @@
 #endif
 
 /* The number of generation iterations to run. */
-#define GENERATION_COUNT 10000
+#define GENERATION_COUNT 100
 
 double get_time_seconds() {
     struct timespec ts;
@@ -62,6 +62,49 @@ void update_interface(City *cities,
 }
 #endif
 
+
+/* Export results in an output csv */
+void export_csv(City *cities, int num_cities,
+                Individual *best, const char *path)
+{
+    FILE *f = fopen(path, "w");
+    if (!f) {
+        fprintf(stderr, "Cannot open %s\n", path); 
+        return;
+    }
+
+    fprintf(f, "has_hospital,hospital_type,beds,is_desert,population\n");
+    int i, j;
+    for (i = 0; i < num_cities; i++) {
+
+        int hop = is_hospital(best, i);
+        int chru = hop && is_chru_by_population(cities[i].population);
+
+        int desert = 0;
+        if (!hop) {
+            desert = 1;
+            for (j = 0; j < cities[i].nb_neighbors; j++) {
+                if (is_hospital(best, cities[i].neighbors[j])) {
+                    desert = 0;
+                    break;
+                }
+            }
+        }
+        int beds = hop ? (int)(cities[i].neighborhood_population * 5.4 / 1000.0) : 0;
+
+        fprintf(f, "%d,%s,%d,%d,%d\n",
+            hop,
+            chru ? "CHRU" : (hop ? "HOSPITAL" : "NONE"),
+            beds,
+            desert,
+            cities[i].population
+        );
+    }
+
+    fclose(f);
+    printf("CSV exporté : %s\n", path);
+}
+
 int main(int argc, char const *argv[])
 {
     City cities[TOTAL_CITIES];
@@ -100,6 +143,7 @@ int main(int argc, char const *argv[])
         update_interface(cities, num_cities, &top_individual_stats, avg_fitness, i + 1);
         #endif
     }
+    export_csv(cities, num_cities, top_individual_stats.individual, "output/output.csv");
 
     #if ENABLE_INTERFACE
     wait_mouse(); /* Prevent the window from closing instantly */
