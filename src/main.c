@@ -13,7 +13,7 @@
 #endif
 
 /* The number of generation iterations to run. */
-#define GENERATION_COUNT 10000
+#define GENERATION_COUNT 30000
 
 double get_time_seconds() {
     struct timespec ts;
@@ -140,7 +140,8 @@ int main(int argc, char const *argv[])
         
         #if ENABLE_INTERFACE
         /* Update interface*/
-        update_interface(cities, num_cities, &top_individual_stats, avg_fitness, i + 1);
+        if (((i+1) % 10) == 0)
+            update_interface(cities, num_cities, &top_individual_stats, avg_fitness, i + 1);
         #endif
     }
     export_csv(cities, num_cities, top_individual_stats.individual, "output/output.csv");
