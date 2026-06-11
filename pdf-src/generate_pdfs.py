@@ -4,7 +4,6 @@ import csv
 import json
 import math
 from pathlib import Path
-from dotenv import dotenv_values
 import pandas as pd
 
 from reportlab.platypus import (
