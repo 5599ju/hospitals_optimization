@@ -32,7 +32,7 @@ TODO
 
 ## Documentation
 
-### `genetique.h`
+### Génétique
 
 1. Initialisation: Génération aléatoire (population de 50 individus générés quasi aléatoirement : par défaut, toutes les villes n'ont pas d'hopital, puis 10% de mutations aléatoires (ajout/retrait d'hopital)).
 2. Itération
@@ -46,9 +46,10 @@ TODO
     - VIII. Main: mise à jour de l'interface avec les infos de l'invidivu TOP
 3. Fin: au bout de 10000 itérations. L'individu retenu est l'individu TOP de la 10000ème génération. (qui devrait aussi être le all time high vu qu'il est protégé)
 
-### `interface.h`
+### Interface
+
 TODO
 
-### `parsing.h`
+### Parsing
 
 Lit les données de villes et de voisinages à partir de fichiers CSV. Les données sont stockées dans des structures `City` qui contiennent la population, les coordonnées géographiques, la population du voisinage, et la liste des voisins.
