@@ -4,13 +4,13 @@
 
 Ce projet s'appuie sur un algorithme génétique pour proposer une répartition optimale de l'implantation des hôpitaux en France métropolitaine hors Corse.
 
-L'objectif est de minimiser le nombre d'habitants en désert médical (communes sans hôpital et hôpital voisin dans un rayon de 10km )tout en équilibrant le nombre d'hôpitaux et de CHRU (Centres Hospitaliers Régionaux Universitaires).
+L'objectif est de minimiser le nombre d'habitants en désert médical (communes sans hôpital et hôpital voisin dans un rayon de 10km) tout en équilibrant le nombre d'hôpitaux et de CHRU (Centres Hospitaliers Régionaux Universitaires).
 
 Le projet permet de visualiser l'évolution de l'algorithme génétique via une interface graphique avec les données clés, et de générer un rapport PDF détaillé par département.
 
 
 ## Préréquis
-- Nécessite la Librairie MLV pour l'affichage de l'interface graphique
+- Nécessite la librairie MLV pour l'affichage de l'interface graphique
 > Se référer à [ce lien](http://www-igm.univ-mlv.fr/~boussica/mlv/api/English/html/download.html) pour installer la librairie MLV
 - Un environnement de travail permettant la compilation et l'exécution de code en C (compilateur gcc recommandé)
 - Python3 installé sur l'environnement de travail afin de générer le rappport PDF
@@ -27,7 +27,7 @@ Projet_multi/
     ├── main.c                
     ├── genetique.c             # Algorithme génétique                
     ├── genetique.h              
-    ├── interface.c             # Affichage graphique avec liBMLV
+    ├── interface.c             # Affichage graphique avec libMLV
     ├── interface.h    
     ├── parsing.c               # Parser CSV des 2 fichiers générés à partir de preparsing.c
     └── parsing.h
@@ -53,16 +53,16 @@ Projet_multi/
 
 ## Exécution
 - Ouvrir un terminal
-- Copier le depot du projet :
+- Copier le dépot du projet :
     - `git clone https://git.disroot.org/SimonSayeBabu/Projet_multi.git`
 - Se placer dans le répertoire du projet :
     - `cd Projet_multi`
-- Compiler et éxécuter le projet :
+- Compiler et exécuter le projet :
     - `make start`
 - Faire un nouvel environnement virtuel Python, pour éviter d'installer des modules sur l'installation principale
     - Windows (terminal batch, pas powershell): `rd /s /q "pdf-src/.venv" & python -m venv pdf-src/.venv && call pdf-src\.venv\Scripts\activate && pip install -r pdf-src/requirements.txt && deactivate`
     - Linux: `rm -r pdf-src/.venv/ ; python3 -m venv pdf-src/.venv && . ./pdf-src/.venv/bin/activate && pip install -r pdf-src/requirements.txt && deactivate`
-- Executer le script Python pour générer le PDF à travers l'environnement virtuel
+- Exécuter le script Python pour générer le PDF à travers l'environnement virtuel
     - Windows: `call pdf-src\.venv\Scripts\activate && python pdf-src/generate_pdfs.py && deactivate`
     - Linux: `. ./pdf-src/.venv/bin/activate && python3 pdf-src/generate_pdfs.py && deactivate`
-- Les résultats de l'algorithme ainsi que le rapport PDF se retrouvent dans le répertoire /output
+- Les résultats de l'algorithme ainsi que le rapport PDF se retrouvent dans le répertoire `/output`
