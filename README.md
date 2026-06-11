@@ -66,3 +66,33 @@ Projet_multi/
     - Windows: `call pdf-src\.venv\Scripts\activate && python pdf-src/generate_pdfs.py && deactivate`
     - Linux: `. ./pdf-src/.venv/bin/activate && python3 pdf-src/generate_pdfs.py && deactivate`
 - Les résultats de l'algorithme ainsi que le rapport PDF se retrouvent dans le répertoire `/output`
+
+## Documentation
+
+### Génétique
+
+Utilise un algorithme génétique pour trouver la meilleure solution.
+
+L'algorithme utilisé est le suivant : `Habitants en France - Population en désert médical - (5000 * Nombre hôpitaux) + (4000 * Nombre CHRU)`. Ainsi, un hôpital retire 5000 points dans l'algorithme, et un CHRU lui en retire seulement 1000. Le nombre de points sera appelé **fitness**.
+
+1. Initialisation: **Génération aléatoire** (population de **200 individus** générés quasi aléatoirement : par défaut, toutes les villes n'ont pas d'hopital, puis **10% de mutations aléatoires** (ajout/retrait d'hopital)).
+2. Itération
+    - I. Les **20% meilleurs individus** sont **"protégés"**
+    - II. Tous les individus non protégés (excepté les 2 pires individus) sont écrasés par une **reproduction** utilisant le **croisement en deux points** entre **deux parents aléatoires obtenus via un tournoi** (obtenus en récupérant 3 individus, et en gardant le meilleur, à 2 reprises).
+    - III. Les **2 pires individus** deviennent **quasi aléatoires** (comme à l'initialisation, 0 hopitaux, puis 10% mutations aléatoires)
+    - IV. Tous les individus non protégés subissent des mutations : **0.0037%** de villes mutées (ajout/retrait), ce qui équivaut tout simplement à 1 seule ville.
+    - V. Pour chaque individu : calcul de la population en désert médical puis calcul du fitness
+    - VI. Tri des individus par **fitness décroissante**
+    - VII. Recalcul des stats de l'individu TOP, partagés avec le programme principal (`main`)
+    - VIII. `main`: mise à jour de l'interface avec les infos de l'invidivu TOP
+3. Fin: au bout de **30000 itérations**. L'individu retenu est l'individu TOP de la 30000ème génération. L'individu faisant parti des protégés, il sera toujours celui avec la fitness la plus élevé.
+
+**Croisement en deux points (two point crossover) :** Deux points de coupure sont sélectionnés aléatoirement. L'enfant reçoit le début du parent A, le milieu du parent B, et la fin du parent A.
+
+### Interface
+
+TODO
+
+### Parsing
+
+Lit les données de villes et de voisinages à partir de fichiers CSV. Les données sont stockées dans des structures `City` qui contiennent la population, les coordonnées géographiques, la population du voisinage, et la liste des voisins.
