@@ -17,6 +17,4 @@ Scripts de pré-calcul exécutés **une seule fois** pour transformer le CSV sou
 
 ## Documentation
 
-### `preparsing.h`
-
 Parse le CSV source brut, génère les fichiers CSV optimisés pour les villes et les voisinages utilisés par le programme principal.
