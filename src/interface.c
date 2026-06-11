@@ -21,19 +21,19 @@ void create_window()
 {
     MLV_create_window("Répartition des hôpitaux en France métropolitaine hors Corse", "Hôpitaux", WINDOW_WIDTH, WINDOW_HEIGHT);
     font = MLV_load_font("data/D-DIN.ttf", 24);
-    MLV_clear_window(MLV_COLOR_SLATE_GREY);
+    MLV_clear_window(MLV_COLOR_BLACK);
     MLV_actualise_window();
 }
 
 void clear_window()
 {
-    MLV_clear_window(MLV_COLOR_SLATE_GREY);
+    MLV_clear_window(MLV_COLOR_BLACK);
     MLV_draw_filled_rectangle(WINDOW_WIDTH - PANEL_LENGTH, 0, PANEL_LENGTH, WINDOW_HEIGHT, MLV_COLOR_WHITE);
 }
 
 void draw_city(int x, int y)
 {
-    MLV_draw_filled_circle(x, y, RADIUS_CITY, MLV_COLOR_GREEN);
+    MLV_draw_filled_circle(x, y, RADIUS_CITY, MLV_COLOR_GREY);
 }
 
 void draw_all_cities(City *cities, int num_cities)
@@ -73,13 +73,13 @@ void draw_all_hospitals(CityHospitalState *cities_with_hospital, City *cities, i
 
 void draw_hospital(int x, int y)
 {
-    MLV_draw_filled_circle(x, y, RADIUS_HOSPITAL, MLV_rgba(255, 0, 0, 100));
+    MLV_draw_filled_circle(x, y, RADIUS_HOSPITAL, MLV_rgba(30, 0, 220, 100));
 }
 
 
 void draw_chru(int x, int y)
 {
-    MLV_draw_filled_circle(x, y, RADIUS_CHRU, MLV_rgba(0, 0, 255, 100));
+    MLV_draw_filled_circle(x, y, RADIUS_CHRU, MLV_rgba(200, 0, 0, 100));
 }
 
 

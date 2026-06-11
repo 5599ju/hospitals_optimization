@@ -37,14 +37,13 @@ C_LIGHT  = colors.HexColor("#e8eef4")
 C_WHITE  = colors.white
 C_GREY   = colors.HexColor("#8899aa")
 C_RULE   = colors.HexColor("#c0ccd8")
-C_RED    = colors.HexColor("#c0392b")
 
 C_MAP_BG      = colors.HexColor("#dde8f0")
 C_DEPT_FILL   = colors.HexColor("#f5f0e6")
 C_DEPT_STROKE = C_GREY
 C_CITY        = colors.HexColor("#99aabb")
 C_HOSPITAL    = C_BLUE
-C_CHRU        = C_RED
+C_CHRU        = colors.HexColor("#c0392b")
 C_DESERT      = colors.HexColor("#e67e22")
 
 TOTAL_POP = 65141355
@@ -181,12 +180,11 @@ class NumberedCanvas(rl_canvas.Canvas):
     def _footer(self, n, total):
         self.saveState()
         self.setFont("Helvetica", 6.5)
-        self.setFillColor(C_GREY)
+        self.setFillColor(C_BLUE)
         y = 1.1 * cm
         self.drawString(MARGIN, y,
             "Couverture médicale — France métropolitaine hors Corse  ·  Projet Pluridisciplinaire S2")
         self.drawRightString(PAGE_W - MARGIN, y, f"{n} / {total}")
-        self.setStrokeColor(C_NAVY)
         self.setLineWidth(0.4)
         self.line(MARGIN, y + 0.45*cm, PAGE_W - MARGIN, y + 0.45*cm)
         self.restoreState()
@@ -317,7 +315,7 @@ class MapFlowable(Flowable):
             if 0 <= x <= self.width and 0 <= y <= self.height:
                 c.circle(x, y, r_hop, fill=1, stroke=1)
 
-        r_chru = 7.5 if self.dept_filter else 5.0
+        r_chru = 10 if self.dept_filter else 7.0
         c.setFillColor(C_CHRU); c.setStrokeColor(C_WHITE); c.setLineWidth(0.5)
         for r in chrus:
             x, y = self._proj(r["lon"], r["lat"])
@@ -404,9 +402,8 @@ def build_cover(story, S, rows, geojson):
     story.append(Paragraph(
         "Couverture médicale de la France<br/>métropolitaine hors Corse",
         S["cover_sub"]))
-    story.append(HRFlowable(width="70%", thickness=1,
-                             color=C_RULE, hAlign="CENTER",
-                             spaceBefore=16, spaceAfter=20))
+    story.append(HRFlowable(width="70%", thickness=2,
+                             color=C_BLUE, hAlign="CENTER", spaceAfter=16))
     if MAP_PATH.exists():
         img = Image(str(MAP_PATH), width=10*cm, height=7*cm)
         img.hAlign = "CENTER"
