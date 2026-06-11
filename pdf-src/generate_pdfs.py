@@ -40,7 +40,7 @@ C_RULE   = colors.HexColor("#c0ccd8")
 C_RED    = colors.HexColor("#c0392b")
 
 C_MAP_BG      = colors.HexColor("#dde8f0")
-C_DEPT_FILL   = colors.HexColor("#f0f4f8")
+C_DEPT_FILL   = colors.HexColor("#f5f0e6")
 C_DEPT_STROKE = C_GREY
 C_CITY        = colors.HexColor("#99aabb")
 C_HOSPITAL    = C_BLUE
@@ -186,7 +186,7 @@ class NumberedCanvas(rl_canvas.Canvas):
         self.drawString(MARGIN, y,
             "Couverture médicale — France métropolitaine hors Corse  ·  Projet Pluridisciplinaire S2")
         self.drawRightString(PAGE_W - MARGIN, y, f"{n} / {total}")
-        self.setStrokeColor(C_RULE)
+        self.setStrokeColor(C_NAVY)
         self.setLineWidth(0.4)
         self.line(MARGIN, y + 0.45*cm, PAGE_W - MARGIN, y + 0.45*cm)
         self.restoreState()
@@ -206,10 +206,10 @@ class MapFlowable(Flowable):
 
         feats = geojson["features"]
         if dept_filter:
-            feats = [f for f in feats if f["properties"]["code"] == dept_filter]
+            dept_filter_norm = dept_filter.zfill(2)
+            feats = [f for f in feats if f["properties"]["code"] == dept_filter_norm]
         else:
-            feats = [f for f in feats
-                     if f["properties"]["code"] not in ("2A", "2B")]
+            feats = [f for f in feats if f["properties"]["code"] not in ("2A", "2B")]
 
         self._feats = feats
         lons, lats = [], []
@@ -250,6 +250,15 @@ class MapFlowable(Flowable):
         for i in range(2, len(pts), 2): p.lineTo(pts[i], pts[i+1])
         p.close()
         c.drawPath(p, fill=1, stroke=1)
+        
+    def _draw_triangle(self, c, cx, cy, r):
+        pts = [cx, cy+r, cx-r*0.87, cy-r*0.5, cx+r*0.87, cy-r*0.5]
+        p = c.beginPath()
+        p.moveTo(pts[0], pts[1])
+        for i in range(2, len(pts), 2): p.lineTo(pts[i], pts[i+1])
+        p.close()
+        c.setFillColor(C_DESERT)
+        c.drawPath(p, fill=1, stroke=1)
 
     def draw(self):
         c = self.canv
@@ -263,8 +272,9 @@ class MapFlowable(Flowable):
         for feat in self._feats:
             geom = feat["geometry"]
             code = feat["properties"]["code"]
-            hl = (self.dept_filter is not None and code == self.dept_filter)
-            c.setFillColor(colors.HexColor("#c8dff0") if hl else C_DEPT_FILL)
+            dept_filter_norm = self.dept_filter.zfill(2) if self.dept_filter else None
+            hl = (dept_filter_norm is not None and code == dept_filter_norm)
+            c.setFillColor(C_DEPT_FILL)
             c.setStrokeColor(C_DEPT_STROKE)
             polys = (geom["coordinates"] if geom["type"]=="MultiPolygon"
                      else [geom["coordinates"]])
@@ -298,9 +308,7 @@ class MapFlowable(Flowable):
         for r in deserts:
             x, y = self._proj(r["lon"], r["lat"])
             if 0 <= x <= self.width and 0 <= y <= self.height:
-                d = r_des
-                c.line(x-d, y-d, x+d, y+d)
-                c.line(x-d, y+d, x+d, y-d)
+                self._draw_triangle(c, x, y, r_des)
 
         r_hop = 3.5 if self.dept_filter else 2.2
         c.setFillColor(C_HOSPITAL); c.setStrokeColor(C_WHITE); c.setLineWidth(0.5)
@@ -309,7 +317,7 @@ class MapFlowable(Flowable):
             if 0 <= x <= self.width and 0 <= y <= self.height:
                 c.circle(x, y, r_hop, fill=1, stroke=1)
 
-        r_chru = 5.5 if self.dept_filter else 3.8
+        r_chru = 7.5 if self.dept_filter else 5.0
         c.setFillColor(C_CHRU); c.setStrokeColor(C_WHITE); c.setLineWidth(0.5)
         for r in chrus:
             x, y = self._proj(r["lon"], r["lat"])
@@ -324,7 +332,7 @@ class MapFlowable(Flowable):
 
     def _legend(self, c):
         items = [(C_CITY,"circle","Commune"),
-                 (C_DESERT,"cross","Désert médical"),
+                 (C_DESERT,"triangle","Désert médical"),
                  (C_HOSPITAL,"circle","Hôpital"),
                  (C_CHRU,"star","C.H.R.U.")]
         bw, bh = 92, 14*len(items)+10
@@ -338,10 +346,9 @@ class MapFlowable(Flowable):
             if shape == "circle":
                 c.setFillColor(col)
                 c.circle(ix, iy+3, 3.5, fill=1, stroke=0)
-            elif shape == "cross":
-                c.setStrokeColor(col); c.setLineWidth(0.9)
-                c.line(ix-3, iy, ix+3, iy+6)
-                c.line(ix-3, iy+6, ix+3, iy)
+            elif shape == "triangle":
+                c.setStrokeColor(col);
+                self._draw_triangle(c, ix, iy+3, 4)
             elif shape == "star":
                 c.setFillColor(col); c.setStrokeColor(C_WHITE); c.setLineWidth(0.3)
                 self._draw_star(c, ix, iy+3, 4.5)
@@ -355,7 +362,7 @@ class MapFlowable(Flowable):
 
 def make_table(data, col_widths, S, zebra=True, header_bg=None):
     if header_bg is None:
-        header_bg = C_NAVY
+        header_bg = C_BLUE
     header = [Paragraph(str(h), S["table_h"]) for h in data[0]]
     body   = [[Paragraph(str(cell), S["table_c"]) for cell in row]
               for row in data[1:]]
@@ -412,12 +419,12 @@ def build_cover(story, S, rows, geojson):
     des_pop = sum(r["population"] for r in rows if r["is_desert"])
     beds    = sum(r["beds"] for r in rows)
     stats_data = [
-        ["Population totale couverte",     fmt(TOTAL_POP)],
+        ["Totale population française",     fmt(TOTAL_POP)],
         ["Hôpitaux (hors CHRU)",           fmt(nb_hop)],
         ["C.H.R.U.",                       fmt(nb_chru)],
         ["Habitants en désert médical",
          f"{fmt(des_pop)}  ({100*des_pop/TOTAL_POP:.2f} %)"],
-        ["Total lits",
+        ["Total de lits",
          f"{fmt(beds)}  ({1000*beds/TOTAL_POP:.2f} / 1 000 hab.)"],
     ]
     t = Table(stats_data, colWidths=[6.5*cm, 6*cm])
@@ -480,10 +487,6 @@ def build_map_page(story, S, rows, geojson, depts):
                      fmt(d["beds"]), f"{d['beds_per_1k']:.2f}",
                      fmt(d["desert_pop"]), f"{d['desert_pct']:.1f} %"])
     t = make_table(data, cw, S)
-    for i, d in enumerate(depts, start=1):
-        if d["desert_pct"] > 15:
-            t.setStyle(TableStyle([
-                ("BACKGROUND",(0,i),(-1,i), colors.HexColor("#fde8d0"))]))
     story.append(t)
     story.append(PageBreak())
 
@@ -499,7 +502,10 @@ def build_dept_pages(story, S, rows, geojson, depts):
         story.append(HRFlowable(width="100%", thickness=0.6,
                                  color=C_RULE, spaceAfter=4))
 
-        # Bandeau stats
+        # Table
+        story.append(Paragraph(
+            f"Tableau récapitulatif du département {code} — {name}", S["subsection"]
+        ))
         cw_q = [(PAGE_W - 2*MARGIN) / 7] * 7
         quick = [
             ["Population","Hôpitaux","C.H.R.U.","Lits totaux",
@@ -526,7 +532,7 @@ def build_dept_pages(story, S, rows, geojson, depts):
                       key=lambda r: -r["population"])
         if hops:
             story.append(Paragraph(
-                f"Établissements hospitaliers ({len(hops)} établ.)",
+                f"Implantation par commune ({len(hops)} établissements)",
                 S["subsection"]))
             cw_h = [6.5*cm, 2.5*cm, 2.8*cm, 2.8*cm]
             h_data = [["Ville","Type","Population","Lits"]]
