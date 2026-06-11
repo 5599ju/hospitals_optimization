@@ -13,7 +13,7 @@
 #endif
 
 /* The number of generation iterations to run. */
-#define GENERATION_COUNT 100
+#define GENERATION_COUNT 10000
 
 double get_time_seconds() {
     struct timespec ts;
@@ -94,7 +94,7 @@ void export_csv(City *cities, int num_cities,
 
         fprintf(f, "%d,%s,%d,%d,%d\n",
             hop,
-            chru ? "CHRU" : (hop ? "HOSPITAL" : "NONE"),
+            chru ? "CHRU" : (hop ? "hôpital" : "null"),
             beds,
             desert,
             cities[i].population
