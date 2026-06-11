@@ -91,8 +91,21 @@ L'algorithme utilisé est le suivant : `Habitants en France - Population en dés
 
 ### Interface
 
-TODO
+Affiche l'évolution de l'algorithme en temps réel via une interface graphique utilisant la librairie MLV.
+
+Rendu graphique:
+- Carte de la France: les points gris représentes les communes, les cercles bleus hôpitaux et les cercles rouges les CHRU
+- Statistiques sur le panel droit: le nombre d'hôpitaux et de CHRU, le nombre de population et de communes en désert médical, la génération courante, la fitness, la taille de population ainsi que la fitness moyenne
 
 ### Parsing
 
 Lit les données de villes et de voisinages à partir de fichiers CSV. Les données sont stockées dans des structures `City` qui contiennent la population, les coordonnées géographiques, la population du voisinage, et la liste des voisins.
+
+### PDF Generator
+
+Génère un rapport PDF détaillé par département via Python (ReportLab).
+
+Contenu du PDF:
+- Page de couverture: rendu de l'algorithme, statistiques gloables
+- Une page sur la répartition des hôpitaux en France métropolitaine hors Corse + tableau récapitulatif par département (classement par % d'habitants en désert)
+- Une page par département : Données clés, carte d'implantation des hôpitaux du département, tableau des hôpitaux et CHRUs, liste des communes en désert médical
