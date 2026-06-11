@@ -1,7 +1,6 @@
 ## Generate report PDFs using Python
 
-`generate_pdfs.py` is a Python script that easily turns the CSV output provided by the C algorithm into
-PDFs giving a detailed report.
+`generate_pdfs.py` is a Python script that easily turns the CSV output provided by the C algorithm into PDFs giving a detailed report.
 
 ### How to use
 

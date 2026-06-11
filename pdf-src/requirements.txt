@@ -1,4 +1,3 @@
-python-dotenv
 pathlib
 reportlab
 pandas
