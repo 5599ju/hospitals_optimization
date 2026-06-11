@@ -462,8 +462,7 @@ def build_map_page(story, S, rows, geojson, depts):
     map_h = map_w * 0.90
     story.append(MapFlowable(geojson, rows, map_w, map_h))
     story.append(Paragraph(
-        "Fig. 1 — Implantation hospitalière sur la France métropolitaine (hors Corse). "
-        "Gris : communes · ✕ orange : désert médical · ● bleu : hôpital · ★ rouge : C.H.R.U.",
+        "Fig. 1 — Implantation hospitalière sur la France métropolitaine (hors Corse). ",
         S["caption"]))
 
     story.append(Spacer(1, 0.5*cm))
@@ -519,9 +518,7 @@ def build_dept_pages(story, S, rows, geojson, depts):
         story.append(MapFlowable(geojson, dept_rows, map_w, map_h,
                                   dept_filter=code))
         story.append(Paragraph(
-            f"Carte du département {code} — {name}. "
-            "· gris : communes · ✕ orange : désert médical · "
-            "● bleu : hôpital · ★ rouge : C.H.R.U.",
+            f"Carte du département {code} — {name}. ",
             S["caption"]))
 
         # Hôpitaux
