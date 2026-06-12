@@ -59,11 +59,19 @@ void clear_window();
  */
 void draw_city(int x, int y);
 
-void draw_all_cities(City *cities, int n);
-
 void draw_hospital(int x, int y);
 
 void draw_chru(int x, int y);
+
+/** 
+ * Draw all cities by converting geographic coordinates (lon, lat) to pixel coordinates for each city 
+ */ 
+void draw_all_cities(City *cities, int n);
+
+/** 
+ * Draw all hospitals and CHRUs, skips cities with NOTHING * Draw HOSPITAL as blue circles and CHRU as red circles 
+ */ 
+void draw_all_hospitals(CityHospitalState *cities_with_hospital, City *cities, int num_cities);
 
 /**
  * Display statistics description of the current solution
