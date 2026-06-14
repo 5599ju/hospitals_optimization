@@ -10,14 +10,12 @@
 /* --- CODE --- */
 
 #define NB_VILLE 34437
-/* CHAR_BIT should be 8, sizeof(char) should be 1 */
-#define BITS_IN_UNIT 8 /* Number of bits in our unit (uint8_t) */
-#define HOSPITALS_ARRAY_SIZE (NB_VILLE / BITS_IN_UNIT + 1) /* 4304 + 1 char */
+#define HOSPITALS_ARRAY_SIZE NB_VILLE /* One uint8_t per city: 0=no hospital, 1=hospital */
 
 typedef struct
 {
     long long fitness;
-    uint8_t hospitals[HOSPITALS_ARRAY_SIZE]; /* Array of 'units' */
+    uint8_t hospitals[HOSPITALS_ARRAY_SIZE]; /* One element per city */
 } Individual;
 
 typedef struct
@@ -145,11 +143,6 @@ void onepoint_child(const Individual *A, const Individual *B, Individual *result
  */
 void twopoint_child(const Individual *A, const Individual *B, Individual *result);
 
-/**
- * Reverses the bit at index 'index' for value.
- * Returns the value with the reversed bit.
- */
-int reverse_bit(int value, int index);
 
  	
 /**

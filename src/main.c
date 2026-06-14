@@ -107,7 +107,11 @@ void export_csv(City *cities, int num_cities,
 
 int main(int argc, char const *argv[])
 {
-    City cities[TOTAL_CITIES];
+    City *cities = malloc(sizeof(City) * TOTAL_CITIES);
+    if (cities == NULL)
+    {
+        return EXIT_FAILURE;
+    }
     int num_cities;
 
     parse_cities_csv("data/cities.csv", cities, &num_cities);
@@ -116,9 +120,13 @@ int main(int argc, char const *argv[])
     /* Set the random seed */
     srand(time(NULL));
 
-    Generation generation;
+    Generation *generation = malloc(sizeof(Generation));
+    if (generation == NULL)
+    {
+        return EXIT_FAILURE;
+    }
     TopIndividualStats top_individual_stats;
-    initialize_generation(&generation, cities, num_cities);
+    initialize_generation(generation, cities, num_cities);
 
     #if ENABLE_INTERFACE
     /* Create the interface */
@@ -130,11 +138,11 @@ int main(int argc, char const *argv[])
     int i;
     for (i = 0; i < GENERATION_COUNT; i++)
     {
-        next_generation(&generation, cities, num_cities, &top_individual_stats);
+        next_generation(generation, cities, num_cities, &top_individual_stats);
         double gen_per_second = (double) (i+1) / (get_time_seconds() - initial_time);
-        long long generation_max_fitness = generation.individuals[0].fitness;
+        long long generation_max_fitness = generation->individuals[0].fitness;
         
-        long long avg_fitness = get_average_fitness(&generation);
+        long long avg_fitness = get_average_fitness(generation);
         printf("Generation %d - Fitness: max=%lld avg=%lld - generations per second: %.3f\n",
             i + 1, generation_max_fitness, avg_fitness, gen_per_second);
         
@@ -144,6 +152,9 @@ int main(int argc, char const *argv[])
         #endif
     }
     export_csv(cities, num_cities, top_individual_stats.individual, "output/output.csv");
+
+    free(generation);
+    free(cities);
 
     #if ENABLE_INTERFACE
     wait_mouse(); /* Prevent the window from closing instantly */

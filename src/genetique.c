@@ -181,11 +181,7 @@ long long get_average_fitness(const Generation *G)
 
 int is_hospital(const Individual *I, int index)
 {
-    int unitIndex = index / BITS_IN_UNIT; /* Get the unit index in the hospitals array */
-    int bitIndex = index % BITS_IN_UNIT;  /* Get the bit index in the unit */
-
-    /* Check if the bit is 1 */
-    return (I->hospitals[unitIndex] >> bitIndex) & 1;
+    return I->hospitals[index];
 }
 
 int is_chru_by_population(int city_population)
@@ -196,21 +192,18 @@ int is_chru_by_population(int city_population)
 void crossover_child(const Individual *A, const Individual *B, Individual *result)
 {
     int i;
-    uint8_t random; /* Random 8 bits. */
 
     /* Fill the hospitals array */
     for (i = 0; i < HOSPITALS_ARRAY_SIZE; i++)
     {
-        random = (uint8_t)rand(); /* Get a random value (rand() output is truncated) */
-
         /*
-         * Create the new child, that has mixed bits from A and B.
-         * Each bit of the child has a 50% chance to be from A or B.
+         * Create the new child, that has mixed values from A and B.
+         * Each hospital of the child has a 50% chance to be from A or B.
          */
-        result->hospitals[i] = 0 +                          /* 0b00000000 */
-                               (A->hospitals[i] & random) + /* Where "random" has bits to 1, copy the bits of A into child */
-                               /* Example: 0b01011001 if random=0b11011011 and A.hospitals[i]=0b01111001 */
-                               (B->hospitals[i] & (~random)); /* Where "random" has bits to 0, copy the bits of B into child */
+        if (rand() % 2 == 0)
+            result->hospitals[i] = A->hospitals[i];
+        else
+            result->hospitals[i] = B->hospitals[i];
     }
     /* TODO: Test this function */
 }
@@ -293,20 +286,15 @@ void random_individual(Individual *I, const City *cities, int num_cities)
     int i;
     /* Remove all hospitals */
     memset(I->hospitals, 0, HOSPITALS_ARRAY_SIZE);
-    int iterations = HOSPITALS_ARRAY_SIZE * BITS_IN_UNIT * INDIVIDUAL_RANDOM_PERCENT;
+    int iterations = HOSPITALS_ARRAY_SIZE * INDIVIDUAL_RANDOM_PERCENT;
     for (i = 0; i < iterations; i++)
     {
         int city_index = rand() % num_cities;
-        int unit_index = city_index / BITS_IN_UNIT;
-        int bit_index = city_index % BITS_IN_UNIT;
-        /* Toggle the hospital bit */
-        I->hospitals[unit_index] = reverse_bit(I->hospitals[unit_index], bit_index);
+        /* Toggle the hospital value for this city */
+        I->hospitals[city_index] ^= 1; /* XOR (0^1 = 1, 1^1 = 0) */
     }
 }
 
-int reverse_bit(int value, int index) {
-    return value ^ (1 << index);
-}
 
 void random_generation(Generation *G, const City *cities, int num_cities)
 {
@@ -341,10 +329,8 @@ void mutate(Individual *I, const City *cities, int num_cities)
     for (i = 0; i < iterations; i++)
     {
         int city_index = rand() % num_cities;
-        int unit_index = city_index / BITS_IN_UNIT;
-        int bit_index = city_index % BITS_IN_UNIT;
-        /* Toggle the hospital bit */
-        I->hospitals[unit_index] = reverse_bit(I->hospitals[unit_index], bit_index);
+        /* Toggle the hospital value for this city */
+        I->hospitals[city_index] ^= 1; /* XOR (0^1 = 1, 1^1 = 0) */
     }
 }
 
@@ -373,16 +359,22 @@ void next_generation(Generation *G, const City *cities, int num_cities, TopIndiv
     /*
      * Deep copy of the current generation as the parent pool.
      * Ensures parents are always selected from the actual previous generation.
+     * Malloc to avoid stack overflow (large generation size).
      */
-    Generation prevGen = *G;
+    Generation *prevGen = malloc(sizeof(Generation));
+    if (prevGen == NULL)
+    {
+        exit(EXIT_FAILURE);
+    }
+    memcpy(prevGen, G, sizeof(Generation));
 
     /* Generate children for non-top individuals using parents from tournament */
     for (i = nonTopIndex; i < NB_POPULATION - RANDOM_INDIVIDUALS_PER_GENERATION; i++)
     {
-        int parentA = select_parent_index(&prevGen);
-        int parentB = select_parent_index(&prevGen);
-        reproduce(&prevGen.individuals[parentA],
-                  &prevGen.individuals[parentB],
+        int parentA = select_parent_index(prevGen);
+        int parentB = select_parent_index(prevGen);
+        reproduce(&prevGen->individuals[parentA],
+                  &prevGen->individuals[parentB],
                   REPRODUCTION_ALGORITHM,
                   &G->individuals[i],
                   cities,
@@ -416,6 +408,8 @@ void next_generation(Generation *G, const City *cities, int num_cities, TopIndiv
 
     /* Sort the individuals by fitness */
     sort_individuals(G);
+
+    free(prevGen);
 
     #if DEBUG >= DEBUG_LVL_NORMAL
     printf("Fitness Top 1: %lld\n", G->individuals[0].fitness);
@@ -459,17 +453,15 @@ void try_improving_individual(Individual *I, const City *cities, int num_cities,
     for (i = 0; i < iterations; i++)
     {
         int city_index = rand() % num_cities;
-        int unit_index = city_index / BITS_IN_UNIT;
-        int bit_index = city_index % BITS_IN_UNIT;
-        /* Toggle the hospital bit */
-        I->hospitals[unit_index] = reverse_bit(I->hospitals[unit_index], bit_index);
+        /* Toggle the hospital value for this city */
+        I->hospitals[city_index] ^= 1; /* XOR (0^1 = 1, 1^1 = 0) */
         /* Calculate the fitness */
         int inhabitantsDesert = calculate_desert_population(I, cities, num_cities, NULL);
         long long new_fitness = calculate_fitness(I, cities, num_cities, inhabitantsDesert, NULL, NULL);
         if (new_fitness <= fitness) /* If the change is not useful, revert it */
         {
             /* Revert the change */
-            I->hospitals[unit_index] = reverse_bit(I->hospitals[unit_index], bit_index);
+            I->hospitals[city_index] ^= 1;
         }
         else /* The change is useful, keep it */
         {
